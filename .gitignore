@@ -15,4 +15,5 @@ __pycache__/
 
 /.venv/
 /.vibe-wise/
+/.vercel/
 /artifacts/verification/browser-tests/
