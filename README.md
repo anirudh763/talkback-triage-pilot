@@ -16,6 +16,8 @@ npm start
 
 Open the Workbench address printed in the terminal. Use a public sample or paste a report. The checklist updates as you edit, so you can see which details still need attention before you share it. Open Draft under Report tools to copy or download the result. This local path requires neither an account nor a model provider.
 
+<a name="report-checker"></a>
+
 ## What it does
 
 - Checks for reproduction steps, TalkBack instructions when relevant, app and device information, expected and actual behavior, and the affected screen.
