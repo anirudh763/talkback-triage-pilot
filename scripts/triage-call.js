@@ -43,7 +43,7 @@ async function triageCall(opts) {
     const text = (j.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
     const a = parseAnswer(text);
     if (!a) return { error: "invalid_json", raw: text.slice(0, 500) };
-    a.model = j.model || model;
+    a.model = typeof j.model === "string" && j.model ? j.model : null;
     return a;
   }
   return { error: "rate_limited" };

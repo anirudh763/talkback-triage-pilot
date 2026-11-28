@@ -1,4 +1,4 @@
-# CueReport architecture and Phase 2 proposal
+# CueReport architecture
 
 ## Running system
 
@@ -12,33 +12,7 @@ The browser can import a public GitHub issue only after a user action. It calls 
 
 Live Claude access in the page exists only when the page runs in the Claude app runtime. The command-line runner can use a user-supplied API key. Neither is part of a deployed CueReport backend; the cached research results remain available without either engine.
 
-## Phase 2 proposal (not deployed)
-
-The proposed QA workflow is:
-
-```text
-Public GitHub issue
-        │ user-selected, bounded import
-        ▼
-CueReport report composer ── deterministic completeness check
-        │                                  │
-        │ optional future request          └── local draft / public issue draft
-        ▼
-AWS Step Functions (proposed orchestration)
-        │
-        ├── Amazon Bedrock (proposed model adapter)
-        └── Human review queue (proposed; approve, edit, or reject)
-```
-
-The diagram describes a design direction only. Step Functions, Bedrock, the queue, persistence, user authentication, team permissions, audit events, and a backend API are not implemented or deployed. No report is currently sent to AWS. Any future model result must remain visibly separate from deterministic completeness findings and require a human decision before public feedback is posted.
-
-### Proposed integration boundaries
-
-- GitHub issue text is untrusted input. A future backend would need authenticated authorization, request-size limits, per-repository access checks, idempotency, rate controls, and explicit data retention before accepting it.
-- Model prompts and versions must be pinned and recorded for each run. A cached result cannot be relabelled as a fresh inference.
-- Human reviewers must be able to edit or reject a suggestion. The system must not invent confidence or treat completeness as correctness.
-- Credentials belong in a backend secret store. The static app must not receive AWS credentials or retain a BYOK secret in local storage, URLs, logs, or analytics.
-- Public comments, labels, or issue creation require a separate user action and explicit repository permissions. A private report must not be sent to a public issue form by default.
+Future hosted workflows are documented in [Proposal, not deployed](proposals/HOSTED_QA.md).
 
 ## Constraints
 
@@ -46,7 +20,7 @@ The current service is a report-preparation aid, not triage automation. It has n
 
 ## Editorial entry and local saved drafts
 
-The root now opens the product entry. `#/login` and `#/signup` manage optional local profiles; `#/saved` and `#/profile` show saved work. `#/app` opens the report screen; `/app/check`, `/app/draft`, `/app/examples`, `/app/research`, `/app/research/labels` and `/app/research/methods` alias the existing hash routes. Legacy explicit report/share/study routes retain their meaning. All tools remain free and guest accessible.
+On static Pages, the root opens the product entry. The local server root opens Overview. `#/login` and `#/signup` manage optional local profiles; `#/saved` and `#/profile` show saved work. `#/app` opens the report screen; `/app/check`, `/app/draft`, `/app/examples`, `/app/research`, `/app/research/labels` and `/app/research/methods` alias the existing hash routes. Legacy explicit report/share/study routes retain their meaning. All tools remain free and guest accessible.
 
 Canonical `src/product.js`, `src/product.css` and `src/local-profile.js` are included by the existing single-file build and its script-hash CSP. No framework or backend is added. Product navigation uses native disclosures; preview selection has manual controls, persistent pause, focus/hover pause and reduced-motion handling. The report adapter captures explicit bounded text and resets volatile state on identity changes. Password hashing does not encrypt reports; see SECURITY.md for the browser-local trust boundary.
 
@@ -70,7 +44,7 @@ flowchart LR
   Checker --> Local[Browser draft / local profile]
 ```
 
-The server route allowlist must return HTML only for `/`, `/ablation`, `/statistics`, and `/system`; unknown API and asset paths remain 404. Legacy hash navigation stays client side and Pages-compatible. Direct root queries contain public report IDs; pasted report sharing always uses the URL fragment. Each tab owns its route and current editor state; existing local saved drafts remain explicitly shared browser storage.
+The local servers serve the documented application routes and assets. Unknown paths remain 404. Legacy hash navigation stays client side and Pages-compatible. Share URLs identify only unchanged public samples. Incoming legacy report-text links are imported and scrubbed from the current address. Each tab owns its route and current editor state; existing local saved drafts remain explicitly shared browser storage.
 
 The System page performs four bounded five-second GET requests. Endpoint failures remain visible with Refresh; it does not assume health. Prometheus data measures the serving process, not browser checker execution, research validity, historical workload, or model performance. The archived run lacks an exact model version and prompt revision, so its condition comparisons cannot support a controlled cross-model comparison. No AWS service was added for these routes.
 
