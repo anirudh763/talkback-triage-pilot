@@ -19,9 +19,9 @@ Swipe right toward the post's three-dot menu.
 
 The archived comparison shows how Claude’s evidence judgment changed when steps were removed from copies of the same reports. In the controlled run, removing steps led 12 of 32 paired reports to switch toward “needs more evidence.” One switched in the opposite direction. The exact two-sided McNemar p-value was 0.00341796875, unadjusted. Human-label accuracy was unmeasured. The run used Claude Quick, with the exact model version and prompt revision unrecorded.
 
-- [Controlled copy isolation](src/core.js#L186) and [variant construction](src/core.js#L275).
-- [Exact McNemar calculation](src/core.js#L364) and [independent archive check](test/paired-evidence.test.cjs#L29).
-- [Draft regression](test/product-repair.e2e.cjs#L31). The previous test tried to click a link hidden by the canonical layout. It now uses the visible **Draft** link and still checks the bare GitHub handoff and Markdown contents.
+- [Controlled copy isolation](../src/core.js#L186) and [variant construction](../src/core.js#L275).
+- [Exact McNemar calculation](../src/core.js#L364) and [independent archive check](../test/paired-evidence.test.cjs#L29).
+- [Draft regression](../test/product-repair.e2e.cjs#L31). The previous test tried to click a link hidden by the canonical layout. It now uses the visible **Draft** link and still checks the bare GitHub handoff and Markdown contents.
 
 ## Accessibility check
 
