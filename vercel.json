@@ -4,9 +4,15 @@
   "installCommand": "",
   "buildCommand": "",
   "outputDirectory": "docs",
+  "rewrites": [
+    {
+      "source": "/:page(overview|workbench|reports|settings|ablation|statistics|system)",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
