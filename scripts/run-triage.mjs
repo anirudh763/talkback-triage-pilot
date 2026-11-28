@@ -21,7 +21,7 @@ import fs from "fs";
 import path from "path";
 
 const require = createRequire(import.meta.url);
-const { T, CONDITIONS, APPS, rel, loadReports } = require("./lib.js");
+const { T, CONDITIONS, APPS, rel, loadReports, promptDigest } = require("./lib.js");
 
 function arg(name, fallback) {
   const i = process.argv.indexOf("--" + name);
@@ -52,10 +52,12 @@ const dir = rel("results", "runs", id);
 const itemsDir = path.join(dir, "items");
 fs.mkdirSync(itemsDir, { recursive: true });
 const metaPath = path.join(dir, "meta.json");
+const prompt_sha256 = promptDigest();
 const meta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, "utf8")) :
-  { created: new Date().toISOString(), method: 2, runner: "api", model, conds, scope, total: tasks.length, status: "running" };
+  { created: new Date().toISOString(), method: 2, runner: "api", model, prompt_sha256, conds, scope, total: tasks.length, status: "running" };
 // finishing a run with another model would mix two models' answers under one name
 if (meta.model !== model) { console.error("Run " + id + " was made with " + (meta.model || "the web app (" + meta.tier + ")") + ", not " + model + ". Use a new --id."); process.exit(1); }
+if (meta.prompt_sha256 && meta.prompt_sha256 !== prompt_sha256) { console.error("Run " + id + " used a different prompt. Use a new --id."); process.exit(1); }
 fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + "\n");
 
 const itemPath = (rid) => path.join(itemsDir, rid + ".json");

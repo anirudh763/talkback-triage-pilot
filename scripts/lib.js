@@ -1,5 +1,6 @@
 // Shared helpers for the command-line scripts. No dependencies beyond Node.js 18+.
 "use strict";
+const { createHash } = require("node:crypto");
 const fs = require("fs");
 const path = require("path");
 
@@ -14,6 +15,16 @@ const APPS = {
 const rel = (...p) => path.join(ROOT, ...p);
 const read = (p) => fs.readFileSync(rel(p), "utf8");
 
+// Hash rendered templates with fixed synthetic inputs, including the optional app name
+// and body-length boundary. Never hash a user's report as prompt provenance.
+function promptDigest() {
+  const examples = [
+    T.prompt("Example title", "", ""),
+    T.prompt("Example title", "x".repeat(T.MAX_BODY + 1), "Example app"),
+  ];
+  return createHash("sha256").update(JSON.stringify(examples)).digest("hex");
+}
+
 // Parse both raw dumps (the source of truth) into report objects.
 function loadReports() {
   const out = [];
@@ -25,7 +36,7 @@ function loadReports() {
 function loadRun(id) {
   const dir = rel("results", "runs", id);
   if (!fs.existsSync(dir)) throw new Error("No run named " + id + " in results/runs/");
-  const meta = JSON.parse(fs.readFileSync(path.join(dir, "meta.json"), "utf8"));
+  const meta = { model: null, prompt_sha256: null, ...JSON.parse(fs.readFileSync(path.join(dir, "meta.json"), "utf8")) };
   const items = {};
   const itemsDir = path.join(dir, "items");
   if (fs.existsSync(itemsDir)) {
@@ -53,4 +64,4 @@ function latestRun() {
 // (for example "</script>" or "<!--" in an issue body) can't end or change the element it sits in.
 const safeJson = (o) => JSON.stringify(o).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 
-module.exports = { ROOT, safeJson, T, CONDITIONS, APPS, rel, read, loadReports, loadRun, listRuns, latestRun };
+module.exports = { ROOT, safeJson, T, CONDITIONS, APPS, rel, read, loadReports, loadRun, listRuns, latestRun, promptDigest };

@@ -1,5 +1,7 @@
 # CueReport FinOps and proposed pricing
 
+**Proposal, not deployed**
+
 ## Current cost boundary
 
 The current demo is a static site with an in-browser deterministic checker and cached research files. It has no provisioned AWS resources or live CueReport model service; current AWS service spend for the demo is $0. The GitHub Pages hosting arrangement is outside this repository's metered cost data, so this is not a total project-cost statement.

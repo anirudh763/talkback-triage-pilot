@@ -1,8 +1,11 @@
 'use strict';
 const assert = require('node:assert/strict');
-const {T,loadReports,listRuns,loadRun} = require('../scripts/lib.js');
+const {T,loadReports,listRuns,loadRun,promptDigest} = require('../scripts/lib.js');
 const reports=loadReports();
 assert.equal(reports.length,75);
+assert.equal(reports.filter(r=>r.app==='WP').length,51);
+assert.equal(reports.filter(r=>r.app==='AP').length,24);
+assert.match(promptDigest(),/^[a-f0-9]{64}$/);
 const observations=[];
 for(const id of listRuns()) {
   const run=loadRun(id); if(run.meta.method!==2)continue;
@@ -17,6 +20,15 @@ for(const id of listRuns()) {
     }
   }
   const result=T.summarize(scope,valid,run.meta.conds);
+  if(id==='rmw9sfcx9'){
+    assert.equal(run.meta.tier,'quick');
+    assert.equal(run.meta.model,null);
+    assert.equal(run.meta.prompt_sha256,null);
+    assert.equal(Object.keys(valid).length,53);
+    assert.equal(Object.values(valid).reduce((count,answers)=>count+Object.keys(answers).length,0),187);
+    const {n,toNeeds,toActionable,p}=result.paired.no_steps;
+    assert.deepEqual({n,toNeeds,toActionable,p},{n:32,toNeeds:12,toActionable:1,p:0.00341796875});
+  }
   for(const [condition,pair] of Object.entries(result.paired)) {
     const pairs=scope.map(r=>[valid[r.id]?.full,valid[r.id]?.[condition]]).filter(([a,b])=>a&&b);
     const toNeeds=pairs.filter(([a,b])=>a.evidence==='actionable'&&b.evidence==='needs_more_evidence').length;

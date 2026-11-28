@@ -521,6 +521,7 @@ steps:
   // The fragment is never sent to a server. Old links (#check?report=, #pilot, #label, #about) are mapped.
   const APPNAME = "CueReport";
   const SOURCE_VERSIONS = /*SOURCE_VERSIONS*/;
+  const PROMPT_SHA256 = /*PROMPT_SHA256*/;
   const isServer = () => !!window.WorkspaceStore?.state.enabled;
   const recoveryKey = key => isServer() ? (window.WorkspaceStore.state.session?.principal_id ? 'cuereport_owner:' + window.WorkspaceStore.state.session.principal_id + ':' + key : null) : key;
   function setStatus(node, text) { if (typeof node === 'string') node = $(node); if (node && node.textContent !== text) node.textContent = text; }
@@ -1570,7 +1571,7 @@ steps:
     const tasks = plan(conds, scope);
     if (!tasks.length) return;
     const id = "r" + Date.now().toString(36);
-    const meta = { created: new Date().toISOString(), tier, conds, scope, total: tasks.length, by: (me && me.id) || null, status: "running", method: 2 };
+    const meta = { created: new Date().toISOString(), tier, model: null, prompt_sha256: PROMPT_SHA256, conds, scope, total: tasks.length, by: (me && me.id) || null, status: "running", method: 2 };
     RUNS[id] = { meta, items: {}, local: !db };
     currentRun = id;
     if (db) { try { await db.doc("runs/" + id).set(meta); if(ticket!==ownershipEpoch)return;selectRun(id); } catch (e) {if(ticket!==ownershipEpoch)return;RUNS[id].local = true; } }
@@ -1582,6 +1583,10 @@ steps:
     const ticket=ownershipEpoch,id=currentRun;await ready;if(ticket!==ownershipEpoch)return;
     const run = RUNS[id];
     if (!run || !sample) return;
+    if (run.meta.prompt_sha256 && run.meta.prompt_sha256 !== PROMPT_SHA256) {
+      setStatus("#run-status", "This run used a different prompt. Start a new run to continue.");
+      return;
+    }
     const tasks = plan(run.meta.conds, run.meta.scope).filter(({ r, c }) => !(run.items[r.id] && run.items[r.id][c] && !run.items[r.id][c].error));
     if (!tasks.length) return;
     if (db && !run.local) await db.doc("runs/" + currentRun).update({ status: "running" }).catch(() => {});
@@ -1591,6 +1596,14 @@ steps:
 
   // ---------- results ----------
   let detailId = null;
+  function modelSetting(meta) {
+    if (meta.model) return "Requested model: " + meta.model;
+    return meta.tier === "quick" ? "Quick tier" : meta.tier === "default" ? "Default tier" : "Model setting unrecorded";
+  }
+  function runProvenance(meta) {
+    const model = meta.model ? modelSetting(meta) : modelSetting(meta) + " · model ID unrecorded";
+    return model + " · " + (meta.prompt_sha256 ? "prompt SHA-256 " + meta.prompt_sha256 : "prompt revision unrecorded");
+  }
   function renderResults() {
     const box = $("#results");
     const ids = Object.keys(RUNS).sort((a, b) => (RUNS[b].meta.created || "").localeCompare(RUNS[a].meta.created || ""));
@@ -1614,7 +1627,7 @@ steps:
     // run picker
     const picker = h("select", { id: "run-pick", "aria-label": "Saved results" }, ids.map((id) => {
       const m = RUNS[id].meta; const d = new Date(m.created);
-      return h("option", { value: id, selected: id === currentRun }, d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " · " + (m.tier === "quick" ? "Quick" : "Default") + " model · " + (m.conds || []).length + " conditions" + (m.method === 2 ? "" : " · superseded") + (m.status === "done" ? "" : " · " + m.status));
+      return h("option", { value: id, selected: id === currentRun }, d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " · " + modelSetting(m) + " · " + (m.conds || []).length + " conditions" + (m.method === 2 ? "" : " · superseded") + (m.status === "done" ? "" : " · " + m.status));
     }));
     picker.addEventListener("change", () => selectRun(picker.value));
 
@@ -1686,7 +1699,8 @@ steps:
 
     box.replaceChildren(...[
       h("div", { class: "row", style: "justify-content:space-between" }, h("h2", null, "Results"), h("label", { class: "row small", for: "run-pick" }, "Run", picker)),
-      h("p", { class: "small muted", id: "run-progress" }, prog.answered + " of " + (run.meta.total || "?") + " calls answered" + (prog.errors ? " · " + prog.errors + " failed (unreadable or refused; Finish this run retries them)" : "") + " · " + (run.meta.tier === "quick" ? "Quick" : "Default") + " model · " + (run.meta.scope === "all" ? "all reports" : "reports with steps or version")),
+      h("p", { class: "small muted", id: "run-progress" }, prog.answered + " of " + (run.meta.total || "?") + " calls answered" + (prog.errors ? " · " + prog.errors + " failed (unreadable or refused; Finish this run retries them)" : "") + " · " + (run.meta.scope === "all" ? "all reports" : "reports with steps or version")),
+      h("p", { class: "small muted", style: "overflow-wrap:anywhere" }, runProvenance(run.meta)),
       finding,
       h("div", { class: "tablewrap", tabindex: "0", role: "region", "aria-label": "What Claude said, by condition" }, mt),
       Object.keys(S.paired).length ? h("div", { class: "box pad stack" }, h("h3", null, "Paired comparison"), pairedList) : null,
@@ -1770,7 +1784,7 @@ steps:
     if (!publicId) { box.append(h("p", null, "No archived answer matches this private or edited report. Live provider unavailable here; offline findings remain available.")); return; }
     for (const [runId, run] of Object.entries(ARCHIVE)) {
       const item = run.items[publicId] || {};
-      box.append(h("p", { class: "small muted" }, "Archived " + runId + " · " + run.meta.created + " · " + (run.meta.model || run.meta.tier || "model setting unavailable")));
+      box.append(h("p", { class: "small muted", style: "overflow-wrap:anywhere" }, "Archived " + runId + " · " + run.meta.created + " · " + runProvenance(run.meta)));
       for (const cond of ["full", ...(remove ? ["no_steps"] : [])]) box.append(item[cond] && !item[cond].error ? verdictCard(T.CONDITIONS[cond].label, item[cond]) : h("p", null, T.CONDITIONS[cond].label + ": Not triaged in this run."));
     }
     if (!Object.keys(ARCHIVE).length) box.append(h("p", null, "No archived run available."));

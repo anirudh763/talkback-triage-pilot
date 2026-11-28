@@ -2,7 +2,7 @@
   "name": "talkback-triage-pilot",
   "version": "0.3.0",
   "private": true,
-  "description": "Check an Android accessibility bug report for the details a developer needs (offline, rule-based), plus an exploratory pilot on whether TalkBack steps and the app version change how an AI triages reports.",
+  "description": "CueReport checks and prepares Android accessibility reports offline. This repository also hosts the TalkBack Triage Pilot study.",
   "license": "MIT",
   "author": "Anirudh Yadav Boosa",
   "homepage": "https://anirudh763.github.io/talkback-triage-pilot/",
@@ -14,6 +14,7 @@
     "node": ">=18"
   },
   "scripts": {
+    "start": "node scripts/serve.js",
     "check": "node scripts/check.js",
     "pairs": "node scripts/pair-review.js",
     "build": "node scripts/build.js",

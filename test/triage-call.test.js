@@ -44,6 +44,7 @@ process.on("exit", () => { if (!finished) { console.error("triage-call tests did
   a = await call(async () => (++n < 3 ? json(n === 1 ? 529 : 429, {}, { "retry-after": "1" }) : json(200, { content: [{ type: "text", text: ANSWER }] })));
   assert.strictEqual(n, 3);
   assert.strictEqual(a.evidence, "actionable");
+  assert.strictEqual(a.model, null, "an omitted response model remains unrecorded");
   a = await call(async () => json(503, {}), { attempts: 2 });
   assert.strictEqual(a.error, "rate_limited");
 

@@ -25,7 +25,8 @@ const pct = (x) => (x == null ? "-" : Math.round(x * 100) + "%");
 const pv = (p) => (p < 0.001 ? "p < 0.001" : "p = " + p.toFixed(3));
 
 console.log("Run " + id + (run.meta.method === 2 ? "" : "  (SUPERSEDED: made with the first removal rules)"));
-console.log("  created " + run.meta.created + ", model setting: " + (run.meta.model || run.meta.tier) + ", reports: " + reps.length + ", answers: " + Object.values(results).reduce((s, x) => s + Object.keys(x).length, 0) + ", errors: " + errors);
+console.log("  created " + run.meta.created + ", model setting: " + (run.meta.model ? run.meta.model + " (requested ID)" : (run.meta.tier || "unrecorded") + " (model ID unrecorded)") + ", reports: " + reps.length + ", answers: " + Object.values(results).reduce((s, x) => s + Object.keys(x).length, 0) + ", errors: " + errors);
+console.log("  prompt SHA-256: " + (run.meta.prompt_sha256 || "unrecorded"));
 
 function report(rs, title) {
   const S = T.summarize(rs, results, CONDITIONS);

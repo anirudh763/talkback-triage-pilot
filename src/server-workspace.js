@@ -4,15 +4,22 @@
   const enabled = !!document.querySelector('meta[name="server-persistence"][content="enabled"]');
   const state = {enabled, session:null, workspace:null, workspaces:[], runs:[], snapshots:[], current:null, status:enabled?'Connecting…':'Server storage is unavailable on this host.', dirty:false, busy:false};
   const listeners = new Set();
+  const savedKeys = new Set();
   let bridge = {}, starting = null, currentKey = '', saving = false, generation = 0;
   const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('server-workspace:'+location.origin) : null;
   const emit = () => listeners.forEach(fn=>fn(state));
   const note = text => {state.status=text;emit();};
+  const recordKey = record => record && JSON.stringify({kind:record.kind,title:record.title?.trim(),payload:record.payload});
+  function updateDirty(key) {
+    state.dirty=!!key&&!savedKeys.has(key);
+    if(key&&!state.dirty&&state.status==='Unsynced changes.')state.status='Current input matches a saved run.';
+  }
   function installSession(session){
     const previous=state.session;
     const sameOwner=previous?.principal_id&&previous.principal_id===session.principal_id;
     const migrated=previous?.role==='guest'&&previous.principal_id&&session.migrated_from===previous.principal_id;
-    if(previous&&previous.csrf_token!==session.csrf_token&&!sameOwner&&!migrated){state.current=null;state.runs=[];state.snapshots=[];state.workspaces=[];state.dirty=false;currentKey='';bridge.onLogout?.();}
+    if(previous&&previous.csrf_token!==session.csrf_token&&!sameOwner&&!migrated){state.current=null;state.runs=[];state.snapshots=[];state.workspaces=[];state.dirty=false;currentKey='';savedKeys.clear();bridge.onLogout?.();}
+    if(state.workspace?.id!==session.workspace?.id)savedKeys.clear();
     state.session=session;state.workspace=session.workspace;
   }
   async function api(path, options={}) {
@@ -36,6 +43,10 @@
     if(ticket!==generation||session!==state.session||workspaceId!==state.workspace?.id)return;
     state.workspaces=workspaces.items;state.runs=runs.items;state.snapshots=snapshots.items;
     state.workspace=workspaces.items.find(w=>w.id===state.workspace.id)||state.workspace;
+    // A restored tab draft may already match an acknowledged run in this workspace.
+    savedKeys.clear();
+    for(const run of state.runs)savedKeys.add(recordKey(run));
+    updateDirty(recordKey(state.current));
     emit();
   }
   async function init(create=true) {
@@ -66,7 +77,7 @@
     const ticket=generation;
     const workspaceId=state.workspace.id;
     const isCurrent=()=>ticket===generation&&ownerTicket===state.session?.csrf_token&&workspaceId===state.workspace?.id;
-    const saveKey=JSON.stringify(current);
+    const saveKey=recordKey(current);
     try {
       const text=JSON.stringify({...current,workspace_id:workspaceId});
       if(new TextEncoder().encode(text).length>65536)throw Error('The record exceeds 64 KiB. Export the source locally and save a smaller summary.');
@@ -80,8 +91,9 @@
       }
       const run=await api('runs',{method:'POST',body:{...record,artifact_ids},headers:{'Idempotency-Key':digest}});
       if(!isCurrent())return;
+      savedKeys.add(saveKey);
       const latest=bridge.readCurrent?.()||state.current;
-      state.dirty=!!latest&&JSON.stringify(latest)!==saveKey;state.status=state.dirty?'Saved previous run. New changes are unsynced.':'Saved · '+run.title;await refresh();channel?.postMessage('records');
+      updateDirty(recordKey(latest));state.status=state.dirty?'Saved previous run. New changes are unsynced.':'Saved · '+run.title;await refresh();channel?.postMessage('records');
       return run;
     }catch(error){if(isCurrent())state.status=(error.status===409?'Conflict. ':'Unsynced changes. ')+error.message;}
     finally{saving=false;if(ticket===generation){state.busy=false;emit();}}
@@ -114,7 +126,7 @@
     catch(error){if(ticket===generation)note(error.message);return false;}
     finally{if(ticket===generation){state.busy=false;emit();}}
   }
-  function clearSession(message){generation++;state.session=state.workspace=state.current=null;state.runs=[];state.snapshots=[];state.workspaces=[];state.dirty=state.busy=false;currentKey='';try{sessionStorage.removeItem('server-workspace-id');}catch{}bridge.onLogout?.();note(message);}
+  function clearSession(message){generation++;state.session=state.workspace=state.current=null;state.runs=[];state.snapshots=[];state.workspaces=[];state.dirty=state.busy=false;currentKey='';savedKeys.clear();try{sessionStorage.removeItem('server-workspace-id');}catch{}bridge.onLogout?.();note(message);}
   async function logout() {
     if(state.dirty&&!confirm('Log out? Download or save your unsynced work first.'))return;
     const ticket=++generation;
@@ -154,7 +166,18 @@
   window.addEventListener('online',()=>{if(state.dirty)note('Unsynced changes. Reconnected; choose Save current run to upload.');});
   const store=window.WorkspaceStore={state,init,api,refresh,save,select,snapshot,restore,authenticate,logout,exportRun,
     register(adapter){bridge=adapter;emit();},subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},
-    capture(current,{autosave=false}={}){const key=JSON.stringify(current);state.current=current;state.dirty=!!current;if(key!==currentKey){currentKey=key;note(current?'Unsynced changes.':'No current record.');if(autosave&&enabled)save();}},
+    capture(current,{autosave=false}={}){
+      if(!enabled)return;
+      const key=recordKey(current);
+      state.current=current;
+      updateDirty(key);
+      if(key===currentKey)return;
+      currentKey=key;
+      if(!current)note('No current record.');
+      else if(state.dirty)note('Unsynced changes.');
+      else emit();
+      if(autosave&&enabled&&state.dirty)save();
+    },
     markDirty(){if(state.current){state.dirty=true;note('Unsynced changes.');}},
   };
   function node(tag,text,attrs={}){const element=document.createElement(tag);if(text!==null)element.textContent=text;for(const[key,value]of Object.entries(attrs))element.setAttribute(key,value);return element;}

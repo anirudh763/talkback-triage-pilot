@@ -1,45 +1,12 @@
 # CueReport
 
-Incomplete accessibility reports make it harder for maintainers to identify the next useful question. CueReport checks supplied evidence, keeps the original report, and prepares a portable draft. Its archived pilot lets researchers inspect how recorded model judgments changed after particular details were removed, without claiming reproducibility or accuracy.
+CueReport checks Android accessibility bug reports for missing reproduction details and prepares a Markdown draft in the browser. TalkBack Triage Pilot is the research study packaged with the tool.
 
-## Direct application routes
+[Try CueReport on GitHub Pages](https://anirudh763.github.io/talkback-triage-pilot/) · [90-second local demo](DEMO_WALKTHROUGH.md)
 
-The local serving process exposes these routes at `http://127.0.0.1:3004`:
+Run `npm start` from the repository and open the Workbench URL it prints. The checkout already contains the built asset bundle. The checker needs no account, provider key or database.
 
-| Route | Working capability |
-| --- | --- |
-| `/` | Deterministic report checks, repairs, draft export and public issue import |
-| `/ablation` or `/ablation?report=WP-20770` | Current-tab or public-sample original/modified comparison, actual completeness findings, local copy, and separate archived model answers |
-| `/statistics` | Existing condition comparison and exact two-sided McNemar analysis |
-| `/system` | Actual `/healthz`, `/readyz`, `/api/system`, and `/metrics` responses |
-
-GitHub Pages retains the existing hash landing and routes (`#/`, `#/check`, `#/research`, and others). It has no local health API: unavailable endpoint messages on System are expected when using a static host. Archived model tier is recorded as quick; exact model version and prompt revision were not recorded. Condition comparisons are not a controlled comparison of different models, human validation remains incomplete, and p-values are exploratory and unadjusted.
-
-Frontend verification: `npm test`, `npm run test:e2e`, `npm run test:direct`, and `npm run test:repair`. Use `CUEREPORT_BASE_URL=http://127.0.0.1:3004 npm run test:repair` (or `test:direct`) against the running container. See the [runtime verification summary](docs/verification/runtime.md) for focused server checks and portable setup; local run artifacts are not published. Newsreader and Inter are bundled locally under their included OFL licences.
-
-## Try the interactive comparison
-
-On `/`, choose **Original reproduction steps** and **Run Interactive Demo**. This loads the verified WordPress #20770 excerpt and runs the existing offline checker: six of six required details are recognized. Choose **Steps removed** to run the same checker on the existing study variant: four of six are recognized. These counts describe recognized report details, not AI actionability or successful reproduction.
-
-Choose **Compare current report** to inspect the original and modified text side by side. Toggle step removal, restore the original, or copy the modified text locally. Both outputs use the same deterministic rules; unchanged findings remain unchanged. The original editor is preserved. **Removed lines and methods** explains exact removal boundaries. **Archived model answers** is separate: edited/private reports have no matching archived response, and this comparison has no live provider. Missing environment details remain missing.
-
-Guest drafts recover only in their own tab after reload. **Recover previous device draft** explicitly imports an older local backup without deleting it. Optional local profiles, named saved work, and encrypted backups remain available. Browser session storage and local profile records are plain text; closing a tab can discard its unsaved session. Save or export work you need to retain.
-
-**Copy link** shares only an unchanged verified public sample ID. Private and edited reports use clipboard/Markdown exports. Their GitHub handoff opens a validated bare new-issue URL; paste the copied draft yourself. Legacy report-text links still import into the current tab, then the current address is scrubbed. An incoming URL already retained by another browser or external history cannot be recalled. The workflow helper emits source-only links for explicitly public issues and no composer link for private or unknown repository visibility. Nothing is sent to GitHub or a model by either demo scenario.
-
-The checker bounds recognition to 64,000 report characters. A 50 KiB report shows its measured size; oversized input remains editable with an explicit partial-check/autosave warning. If the legacy Claude integration is present, a long report requires confirmation before sending its first 6,000 characters. Missing provider access leaves offline checks available.
-
-The cached run has 75 source reports and valid paired subsets: 32 step-removal pairs (12 changes toward missing evidence, 1 toward sufficient evidence; exact two-sided McNemar p = 0.00341796875), 49 environment-removal pairs, and 53 combined-removal pairs. `test/paired-evidence.test.cjs` independently validates archived answer schemas, pair counts and binomial tails. The study data, removal rules and saved answers are unchanged; no significance or model-performance claim follows from these exploratory results.
-
-**A report checker for Android accessibility bug reports, and the small pilot study behind it.**
-
-Paste a bug report and the checker lists which of seven report details it can find (screen-reader settings are optional and assistive steps depend on the report): steps, TalkBack or screen-reader steps, app version, device and Android version, expected vs. actual behavior, the screen or element, and screen-reader settings. It then gives you the report rewritten with `[ADD: ...]` where something was not found. It is a heuristic completeness check (rules, not AI), runs in your browser, and works offline once loaded.
-
-**Try it:** open https://anirudh763.github.io/talkback-triage-pilot/ and press **Load sample**, or paste your own. Limits: it finds missing sections only, and it has no user validation. See [What it is not](#what-it-is-not).
-
-**Status: public beta**, maintained by one student on a best-effort basis. The supported task is narrow: before you file or triage an Android accessibility bug, check one report for missing sections and copy the rewritten version. The checker has not been tried with real reporters or triagers. Security reports: see [SECURITY.md](SECURITY.md) (through GitHub, not email).
-
-Below the checker, this repository holds an exploratory study: does removing TalkBack steps or the app version from 75 real issues change how an AI triages them? See [The study](#the-study).
+![CueReport Workbench with a public report and its completeness checks](assets/readme/workbench.png)
 
 ## Contents
 
@@ -52,19 +19,13 @@ Below the checker, this repository holds an exploratory study: does removing Tal
 
 ## Report checker
 
-![CueReport with an accessibility report, matched text and editable missing details](docs/screenshots/check-1440.png)
+Open **Report** (`#/check`) from the public landing page or use the local **Workbench**. Choose a public sample or paste your own report. The checks cover steps, versions, device, expected and actual behavior, and where in the app.
 
-The [live app](https://anirudh763.github.io/talkback-triage-pilot/) checks one bug report for missing sections: steps, versions, device, expected and actual behavior, and where in the app. It opens on **Report** (`#/check`) with a real, incomplete issue from the dataset; press **Load sample** for another, or paste your own.
-
-On desktop, Report groups the editor, missing details and exportable draft in three columns; the same controls stack on smaller screens. The original Markdown preview remains below (headings, lists, quotes, code and bold; other Markdown shows as text). Text the checker matched is highlighted where it appears. Each detail it did not find becomes a prompt where you type it in your own words and **Add to report**; the report is then checked again. Nothing is filled in for you. Each detail is also listed as Found, Incomplete, Not found, Optional or Not needed, in text and with an icon.
+On desktop, Report groups the editor, missing details and exportable draft in adjacent panels; the same controls stack on smaller screens. The original Markdown preview remains below (headings, lists, quotes, code and bold; other Markdown shows as text). Text the checker matched is highlighted where it appears. Each detail it did not find becomes a prompt where you type it in your own words and **Add to report**; the report is then checked again. Nothing is filled in for you. Each detail is also listed as Found, Incomplete, Not found, Optional or Not needed, in text and with an icon.
 
 **Draft** (`#/draft`) opens the draft on its own screen: your report rearranged under the headings a developer looks for, with what to add marked `[ADD: ...]`, ready to copy or download as Markdown. **Examples** (`#/examples`) lists the 75 dataset reports with filters (app, a detail not found, title text); each opens in Report and links to its GitHub issue. The study is under **Research** (`#/research`, `#/research/labels`, `#/research/methods`). The page is light by default, including when your system prefers dark; **Dark theme** in the menu switches and is remembered. Old links (`#check?report=…`, `#pilot`, `#label`, `#about`) still work.
 
-Report autosaves a bounded, versioned draft as readable text in this browser's local storage; **Reset draft** removes it. Do not enter passwords, tokens or private details. **Import a public GitHub issue** accepts only a `github.com/owner/repository/issues/number` URL and, after you press Import, reads that issue from the fixed `api.github.com` REST endpoint. It does not send your report to CueReport or submit anything on GitHub. On Draft, enter an `owner/repository` to open a user-initiated, pre-filled GitHub new-issue form; links over 7,000 characters use the existing Copy/Download actions instead. Review and submit issues on GitHub yourself.
-
-**Team QA plans** opens a local summary of the free offline sandbox and two proposed prices ($29 Indie and $149 QA Team). Those monthly prices are proposals and cannot be purchased. AWS Bedrock, Step Functions and human-review integrations are proposals only; no accounts, checkout, team backend, email capture or paid services are running. Its feedback link opens a public GitHub issue draft with a generic title. Do not put private reports or email addresses in public feedback.
-
-The Phase 2 proposal and current boundaries are documented in [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [FAILURE_MODES.md](FAILURE_MODES.md), and [FINOPS_AND_PRICING.md](FINOPS_AND_PRICING.md).
+**Import a public GitHub issue** fetches only an issue you choose to import. Optional local profiles and encrypted backups are available without a server. See [hosted QA and pricing proposals](proposals/HOSTED_QA.md) and [FinOps notes](proposals/FINOPS_AND_PRICING.md) for future service ideas.
 
 | Detail | What counts |
 |---|---|
@@ -84,11 +45,13 @@ It finds missing sections only. A report with every section is not necessarily r
 
 ### Privacy, offline use, accessibility and security
 
-**Privacy.** The page's Content Security Policy loads its own files and allows one extra connection host, `api.github.com`, for the public issue import initiated by the user. It blocks requests to other hosts. Report text can be saved locally as readable text or copied into a share link; browsers do not send text after `#` to the server, but anyone who gets a share link can read it. Avoid passwords, tokens and private details.
+**Privacy.** Guest drafts recover in the same tab’s session storage. Explicitly saved local profiles use browser storage. Both can contain readable text. **Copy link** shares an unchanged public sample ID only. Private and edited drafts can be copied or downloaded on request. The GitHub handoff opens the bare issue form for a validated public repository. You decide what to paste. Legacy inbound links containing report text are scrubbed from the current address after import. Copies of the original link can still contain that text.
+
+The checker and offline comparison make no provider calls. Live model requests require a supported Claude runtime and an explicit action. Long reports can require a separate confirmation before the first 6,000 characters are sent. The optional private server receives drafts only through an explicit save. The shipped Supabase reference connector has no configured host.
 
 **Offline and install.** After one visit the page works without a network: a service worker keeps the page, its fonts and icons in a versioned cache. Online it always fetches the latest page first. It has a web app manifest and SVG and PNG icons, so browsers that support installing web apps can offer to install it; installing has not been tried by hand. The browser test turns the network off, reloads, and checks a sample. Without JavaScript the page shows a message pointing here.
 
-**Accessibility.** Playwright runs axe-core on every route with 0 violations at 1440, 768 and 320 px, in the default light theme and the opt-in dark theme. Browser checks cover keyboard-only use, focus moving to each screen's heading, Menu dialog (Escape closes and focus returns; tab stays inside), Back/Forward keeping the report, no sideways scrolling, 200% zoom, 24px minimum targets (controls are built at 44px) and error states. A bounded Safari/VoiceOver automation check on November 15, 2026 exercised final-field repair and research detail/label navigation. It is not a human usability study or whole-product accessibility certification.
+**Accessibility.** The browser gates check accessible names, keyboard navigation, focus, live-region updates and layout at 320, 768 and 1440 px. Automated checks cover the routes and states listed in [the walkthrough](DEMO_WALKTHROUGH.md). Human screen-reader testing is outside those results.
 
 **Security.** The public issue importer validates the GitHub URL shape, requests only `api.github.com`, omits credentials, rejects redirects, times out after 10 seconds and bounds the response to 256 KiB. Imported strings are rendered as text. The workflow `.github/workflows/talkback-triage.yml` runs the repository's deterministic checker in dry-run mode on opened/edited issues and can also be called by another workflow. To post a comment or add the `needs: talkback-details` label, explicitly opt into `post_comment` or `apply_label`; the caller must grant `issues: write`, and the label must already exist. Actions are pinned to full commit SHAs. No issue text is interpolated into shell commands; the checker logs only the issue number and fixed result keys.
 
@@ -215,9 +178,9 @@ body:
 
 **Do TalkBack reproduction steps and the app version in an Android accessibility bug report change how an AI triages it?**
 
-A small, open pilot study and the web app that runs it. It uses 75 real accessibility issues from two open-source Android apps. Each report is triaged by an AI twice: once as filed, and once with its TalkBack steps or version details taken out. The two answers are then compared. People can label the same reports, so the AI's answers can be checked against human judgement.
+The dataset contains 75 public accessibility issues: 51 WordPress for Android and 24 AntennaPod. The analyzed run has 187 schema-validated model answers across 53 reports. It pairs each available shortened variant with its as-filed report.
 
-**Status: exploratory.** One AI run, no human labels yet. Read the results as "the AI's answer depends on these lines". Whether its answers are *right* still needs labels from people. See [Limitations](#limitations).
+**Status: exploratory.** One controlled run is analyzed. The study measured changes in model decisions after removing evidence. Human-label accuracy is unmeasured. See [Limitations](#limitations).
 
 ![Results of the clean run in the app](assets/pilot-results.png)
 
@@ -245,8 +208,8 @@ The saved run addresses RQ1. RQ2 and RQ3 need human labels. The labelling screen
 | `docs/index.html` | The whole web app in one file, served by GitHub Pages. Built from `src/`. |
 | `src/core.js` | All the logic, with no user interface: the parser, the checklist, the removal rules, the clean-copy check, the AI prompt, the answer parser and the statistics (Cohen's kappa, exact McNemar test). Shared by the app and the scripts. |
 | `src/app.html` | The app's interface (template). |
-| `ARCHITECTURE.md`, `DECISIONS.md` | Current static design and the clearly marked Phase 2 proposal. |
-| `FAILURE_MODES.md`, `FINOPS_AND_PRICING.md` | Data-handling limits, proposed prices and unmeasured costs. |
+| `ARCHITECTURE.md`, `DECISIONS.md` | Current browser and optional server architecture. |
+| `FAILURE_MODES.md`, `proposals/` | Current data-handling limits and future hosted QA and pricing notes. |
 | `data/` | The 75 GitHub issues as fetched (`raw_*.txt`), and parsed (`issues.json`). See [DATA.md](DATA.md). |
 | `results/runs/<id>/` | Saved AI runs: `meta.json` plus one file of answers per report. |
 | `results/pair_review.md` | Every line each shortened copy removes, for hand-checking. |
@@ -263,24 +226,35 @@ The saved run addresses RQ1. RQ2 and RQ3 need human labels. The labelling screen
 | `test/offline.e2e.js`, `test/noscript.e2e.js`, `test/issue-form.test.js`, `test/version.test.js` | Offline reload, the no-JavaScript message, the issue form, and the version matching `CHANGELOG.md`. |
 | `test/routes.e2e.js` | The routed UI: each screen's heading, title and focus, the Menu sheet, Back/Forward and deep links keeping the report and filters, old links, light by default, the report composer's highlights and gap prompts, and axe-core in light and dark at 1280 and 320 px. |
 | `AGENTS.md`, `CLAUDE.md`, `DESIGN.md` | Notes for coding agents, and the app's design standard. |
-| `assets/`, `docs/screenshots/` | Screenshots for this README. |
+| `assets/readme/` | Current Workbench screenshot. |
 
 ## Quick start
 
-**Just look at it:** open the [live app](https://anirudh763.github.io/talkback-triage-pilot/), or open `docs/index.html` in a browser. The report checker, the saved results and labelling need no server; on the live site they keep working offline after the first visit. Asking the AI live only works when the page runs inside the Claude app (see [AI triage](#4-ai-triage)).
-
-**Run the checks and rebuild** (needs [Node.js](https://nodejs.org) 18+):
+**Browse locally** with Node.js 18 or later. The server prints the Workbench URL on loopback port 3004. If that port is busy, run `CUEREPORT_PORT=3005 npm start`. Press Ctrl+C to stop it.
 
 ```bash
 git clone https://github.com/anirudh763/talkback-triage-pilot.git
 cd talkback-triage-pilot
-
-node scripts/check.js                  # checklist flags for every report; fails if any shortened copy isn't clean
-node scripts/show-copy.js WP-20770     # a report as filed and each shortened copy
-node scripts/pair-review.js            # rewrite results/pair_review.md
-node scripts/analyze.js                # numbers for the latest clean run (add --csv to export)
-node scripts/build.js                  # rebuild docs/index.html after changing src/, data/ or results/
+npm start
 ```
+
+**Run the checks and rebuild**. The canonical gate uses the actual Python HTTP runtime with private, temporary storage. Install its pinned requirements in an activated virtual environment.
+
+```bash
+npm ci
+npx playwright install chromium
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-web.txt pytest
+npm test
+npm run test:e2e
+npm run test:repair
+npm run test:canonical
+npm run build
+python -m pytest -q test/http_server_regression.py
+```
+
+Playwright accepts an explicit `CHROME_PATH` override. The canonical suite accepts a `PYTHON` executable override, and both gates accept `CUEREPORT_BASE_URL` for an already-running server. Canonical tests write test data, so use a disposable workspace with persistence enabled. See [server workspaces](SERVER_WORKSPACES.md) for optional local persistence.
 
 **Rerun the AI triage with your own API key:**
 
@@ -355,7 +329,7 @@ Each version goes to the model in its own call, with the same fixed instructions
 
 No self-reported confidence is collected, because a model's stated confidence isn't calibrated.
 
-The saved run used Claude (Anthropic) through the Claude app's artifact runtime with its "quick" model setting. That runtime doesn't report the exact model version. `scripts/run-triage.mjs` lets anyone rerun with a named model through the API.
+The saved run used Claude (Anthropic) through the Claude app's artifact runtime with its "quick" model setting. The archive recorded neither the exact model version nor the prompt revision. `scripts/run-triage.mjs` lets anyone rerun with a named model through the API.
 
 ### 5. Analysis
 - **Change from as-filed.** For each shortened version, how many reports changed answer, in each direction. Tested with an exact McNemar test on the paired answers.
@@ -365,15 +339,15 @@ The saved run used Claude (Anthropic) through the Claude app's artifact runtime 
 
 ## Results so far
 
-Run `rmw9sfcx9`, 9 November 2026: 53 reports, 187 AI answers, quick model setting, one run.
+Run `rmw9sfcx9`, 9 November 2026: 53 reports, 187 model answers, Claude Quick. This is the single controlled run analyzed. The earlier superseded run remains archived.
 
 | Version vs. as filed | Switched to "needs more evidence" | Switched the other way | Exact McNemar |
 |---|---|---|---|
-| Only TalkBack steps removed | 12 of 32 | 1 | p = 0.003 |
+| Only TalkBack steps removed | 12 of 32 | 1 | p = 0.00341796875 (unadjusted) |
 | Only app version & device removed | 2 of 49 | 0 | p = 0.50 |
 | Both removed | 18 of 53 | 0 | p < 0.001 |
 
-- The model's **"blocks the task"** answer changed on only 6–9% of reports. In this run, the steps affected "can a developer start reproducing it", not "how bad is it".
+- The model’s **“blocks the task”** answer changed in 6–9% of the paired comparisons. The largest step-removal shift appeared in whether there was enough evidence to start reproducing the issue.
 - With the steps removed, the model flagged TalkBack steps as missing on 25 of 32 reports. It did so on 1 of 32 when the steps were present.
 - **Most of the effect comes from WordPress for Android**: 10 of 28 switched. Only 4 AntennaPod reports had TalkBack steps, too few to say anything about that app.
 - An earlier run (`rmw9qhkle`, kept in `results/` and marked superseded) used removal rules that sometimes also cut the device, version, a recording reference or a workaround. Its numbers can't isolate the effect of TalkBack steps and shouldn't be cited.
@@ -418,11 +392,9 @@ The next step is human labels from at least two people working independently. [L
 - **Author:** Anirudh Yadav Boosa, University of North Texas. Questions and suggestions are welcome as [GitHub issues](https://github.com/anirudh763/talkback-triage-pilot/issues).
 - **AI use:** the triage in the saved runs was done by Claude (Anthropic), as described above. The code and documentation were written with AI assistance.
 
-All available features are free. The report view places input, checks and a live draft side by side on wide screens and stacks them on narrow screens. English-pattern checks can miss valid evidence in other languages. Public import requires streaming support; paste issue text if the browser cannot stream it.
+## Local and optional server storage
 
-## Flagship local build
-
-The current working branch adds bounded local imports, an editable guest front door, optional browser-local profiles, encrypted saved-work backup/restore, and an unconfigured Supabase reference connector. All implemented features remain free. This branch has not automatically deployed a cloud service. Local password verification is not cloud authorization, and app namespaces do not provide same-origin isolation.
+English-pattern checks can miss valid evidence in other languages. Public import requires browser streaming support. You can paste issue text if streaming is unavailable. Browser profiles organize saved work on one device. They use separate credentials from any optional server account.
 
 See [ENCRYPTED_BACKUP.md](ENCRYPTED_BACKUP.md), [CLOUD_SYNC.md](CLOUD_SYNC.md), and [ARCHITECTURE.md](ARCHITECTURE.md) for limits and configuration. Native store distribution, physical-device installation and live hosted cloud sync are separate unverified steps.
 
@@ -438,10 +410,6 @@ node test/pwa-launch.cjs
 These tests use installed Chrome on macOS or Playwright’s installed browser elsewhere; `CHROME_PATH` overrides the executable. Receiver fixtures exercise owned local protocols, not a deployed cloud service. Print checks verify the app's print document and Chromium PDF generation; they do not automate an operating-system print dialog.
 
 Local verification: [2026-11-15 checks and limits](docs/verification/release-2026-11-15.md).
-
-## November 16 local verification
-
-PASS: `npm test` (including 20 named launch tests with zero skips, 38 sync-protocol checks and three independently verified archived paired comparisons); `npm run test:e2e` (all five browser programs, 370 logged assertions, plus the bounded fake-provider consent scenario); `npm run test:repair` (14 browser groups); `npm run test:direct` (four routes, three widths, 12 axe scans). Profile, encrypted backup, owned HTTP sync, ecosystem, workstation and PWA browser scripts also passed. The PWA run exercised 16 recorded scenarios with no unexpected console errors; flagship checks passed at 1440, 390 and 320 px. These are local frontend results. The actual production container, live provider and physical-device/screen-reader acceptance are separate checks; no live AI request or certification is claimed.
 
 ### Canonical local workspaces
 
