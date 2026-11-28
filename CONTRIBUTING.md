@@ -4,7 +4,7 @@ Thanks for helping. This is a small research pilot, so the most useful contribut
 
 ## Ways to help
 
-- **Label reports.** Follow [LABELING.md](LABELING.md), then send your `labels/<name>.json` as a pull request or attach it to an issue.
+- **Label reports.** Follow [LABELING.md](handbook/LABELING.md), then send your `labels/<name>.json` as a pull request or attach it to an issue.
 - **Check the removal rules.** Read `results/pair_review.md`. If a shortened copy removed something it shouldn't have, or kept steps it should have removed, open an issue with the report id.
 - **Rerun the triage** with another model (`scripts/run-triage.mjs`) and share the run folder.
 - **Add another app's issues.** Open an issue first, so the selection rule can be agreed before data is added.
@@ -38,7 +38,7 @@ If you change `src/icon.svg`, run `npm run icons` to render the PNG icons, then 
 
 ## Adding issues
 
-Add them to a `data/raw_<app>.txt` file in the same format (see [DATA.md](DATA.md)), and register the app in `scripts/lib.js` and in the `APPS` list in `src/app.html`. Record the selection rule and the fetch date in DATA.md.
+Add them to a `data/raw_<app>.txt` file in the same format (see [DATA.md](handbook/DATA.md)), and register the app in `scripts/lib.js` and in the `APPS` list in `src/app.html`. Record the selection rule and the fetch date in `handbook/DATA.md`.
 
 ## Reporting a problem
 

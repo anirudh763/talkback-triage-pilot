@@ -124,7 +124,7 @@ Changes from a code audit. The saved runs and their numbers are unchanged.
 
 **Labelling**
 - Labels are keyed by report and version, and each version is scored only against labels of the same version.
-- A 5-report starter set and a written rubric ([LABELING.md](LABELING.md)).
+- A 5-report starter set and a written rubric ([LABELING.md](handbook/LABELING.md)).
 - A checklist-rule baseline is scored alongside the AI.
 - Labels are always saved in the browser too, so a guest's labels survive a reload and can be copied.
 - If the browser blocks automatic copying, "Copy my labels" shows the labels selected in a box to copy by hand.

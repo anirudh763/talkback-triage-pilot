@@ -32,7 +32,7 @@ Server reset clears private reports/runs/comparisons/diffs, staged files, copy f
 
 ## Evidence and review
 
-Machine summary: `final-summary.json`. Current canonical screenshots/results: `browser/`. Current owned persistence result: `cuereport-persistence.json`; its copied runner and private log are in this folder. Focused geometry: `selector-result.json` and `selector-*.png`. Raw private logs remain local and are not reproduced here. Core/checker/platform-checks/data/results have no new diff. The shared SDK JS/CSS and backend match the root-owned copies. Scoped read-only critic review found no remaining blockers in the inspected lifecycle/version/audio paths.
+The machine summary, canonical screenshots, persistence result, and layout checks were recorded locally under `artifacts/verification/canonical-persistence-20261116/`. This checkout contains the written verification report. Core/checker/platform-checks/data/results have no new diff. The shared SDK JS/CSS and backend match the root-owned copies. Scoped read-only critic review found no remaining blockers in the inspected lifecycle/version/audio paths.
 
 ## Skills actually used
 
