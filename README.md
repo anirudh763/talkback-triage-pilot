@@ -16,9 +16,9 @@ npm start
 
 Open the Workbench address printed in the terminal. Use a public sample or paste a report. The checklist updates as you edit, so you can see which details still need attention before you share it. Open Draft under Report tools to copy or download the result. This local path requires neither an account nor a model provider.
 
-<a name="report-checker"></a>
-
 ## What it does
+
+### Report checker
 
 - Checks for reproduction steps, TalkBack instructions when relevant, app and device information, expected and actual behavior, and the affected screen.
 - Shows which passages support each check and leaves missing details for the reporter to supply in their own words.
@@ -31,13 +31,13 @@ A static browser app runs a deterministic checklist and builds the draft locally
 
 ## Evidence
 
-- The study archive contains [75 public issue reports](data/issues.json).
+- The study archive contains [75 public accessibility issues](data/issues.json). It describes its sources as “an accessibility-issue sample, not only bug reports,” with entries like [AntennaPod’s accessibility feature request](https://github.com/AntennaPod/AntennaPod/issues/8145).
 - The analyzed run covers [53 reports](results/pilot_run2_summary.txt).
 - In the paired comparison, [12 of 32 reports](results/pilot_run2_summary.txt) moved to “needs more evidence” after TalkBack steps were removed.
 
 ## Limits
 
-- The checklist looks for English-language evidence. A complete checklist still leaves reproduction and severity for a person to judge.
+- The checker finds missing sections only and has no user validation. It looks for English-language evidence. [AntennaPod #6598](https://github.com/AntennaPod/AntennaPod/issues/6598) shows how a detailed report can still require follow-up.
 - The exploratory model run measures how judgments change when evidence is removed. Human-label accuracy remains unmeasured.
 - The public demo handles drafts in the browser. Server-backed workspaces and operational diagnostics require the optional local server.
 

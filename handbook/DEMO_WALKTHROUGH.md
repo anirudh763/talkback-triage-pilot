@@ -1,6 +1,6 @@
 # CueReport in 90 seconds
 
-From the repository root run `npm start` and open the Workbench URL it prints. This uses the checked-in build and serves it on loopback. Press Ctrl+C to stop the server. [GitHub Pages](https://anirudh763.github.io/talkback-triage-pilot/) is the public static demo and may show an earlier build.
+Run `npm start` from the repository root and open the Workbench URL it prints. This serves the committed build on loopback. Press Ctrl+C to stop the server. The [public Vercel demo](https://talkback-triage-pilot.vercel.app/workbench) opens the same Workbench.
 
 | Time | Action | What you should see |
 | --- | --- | --- |

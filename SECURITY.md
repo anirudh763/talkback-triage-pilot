@@ -12,7 +12,7 @@ Include what you found, how to reproduce it, and what an attacker could do with 
 
 ## Supported versions
 
-Only the latest commit on `main` and the page it publishes (https://anirudh763.github.io/talkback-triage-pilot/) are supported.
+The supported version is the latest commit on `main`, including the static sites it publishes on [Vercel](https://talkback-triage-pilot.vercel.app/) and [GitHub Pages](https://anirudh763.github.io/talkback-triage-pilot/).
 
 ## In scope
 
