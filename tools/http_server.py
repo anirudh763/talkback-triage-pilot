@@ -23,7 +23,7 @@ from prometheus_client import CollectorRegistry, Counter, Histogram, generate_la
 ROUTES = {
     'hashwing': ('/', '/verify', '/benchmarks', '/system'),
     'mavframe': ('/', '/anomalies', '/stream', '/system'),
-    'cuereport': ('/', '/ablation', '/statistics', '/system'),
+    'cuereport': ('/', '/ablation', '/statistics', '/system', '/not-found'),
     'issue-warehouse': ('/', '/taxonomy', '/export', '/system'),
 }
 CANONICAL_ROUTES = ('/overview', '/workbench', '/reports', '/settings')
@@ -409,10 +409,14 @@ class Handler(SimpleHTTPRequestHandler):
             with source:
                 size = os.fstat(source.fileno()).st_size
                 kind = {'.wasm': 'application/wasm', '.mjs': 'text/javascript', '.webmanifest': 'application/manifest+json', '.md': 'text/plain', '.sql': 'text/plain', '.ttf': 'font/ttf', '.woff2': 'font/woff2'}.get(Path(name).suffix) or mimetypes.guess_type(name)[0] or 'application/octet-stream'
-                entry = self.server.persistence is not None and (self.route != 'static' or relative.rstrip('/') in {self.server.index, str(Path(self.server.index).parent)})
+                is_entry = self.route != 'static' or relative.rstrip('/') in {self.server.index, str(Path(self.server.index).parent)}
+                cue_runtime = self.server.app == 'cuereport' and is_entry
+                entry = is_entry and (cue_runtime or self.server.persistence is not None)
                 body = source.read(1024 * 1024 + 1) if entry else None
                 if body is not None:
-                    if b'<meta name="server-persistence" content="enabled">' not in body:
+                    if cue_runtime:
+                        body = body.replace(b'<head>', b'<head><meta name="cuereport-local-runtime" content="enabled">', 1)
+                    if self.server.persistence is not None and b'<meta name="server-persistence" content="enabled">' not in body:
                         body = body.replace(b'<head>', b'<head><meta name="server-persistence" content="enabled">', 1)
                     size = len(body)
                 self.send_response(200)

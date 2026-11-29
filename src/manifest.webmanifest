@@ -3,7 +3,7 @@
   "name": "CueReport",
   "short_name": "CueReport",
   "description": "Prepare and review Android accessibility reports.",
-  "start_url": "./#/",
+  "start_url": "./overview",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

@@ -57,3 +57,12 @@ html:not([data-direct-route]) .direct-report-tools,html[data-direct-route=""] .d
 .report-options{margin-block:8px}#secondary-report-controls{display:grid;gap:8px}#save-options label{display:block;margin-block:8px}
 
 .canonical-shell #check .focal{display:none}#sample-scenario:not([open]){padding:0 12px}.report-options>button{margin:8px 8px 8px 0}
+
+.example-list { list-style: none; margin: 0; padding: 0; }
+.example-list > li { border-bottom: 1px solid var(--border); }
+.example-list summary { min-height: var(--target); padding: 8px 4px; cursor: pointer; }
+.example-list summary > span { display: inline-block; max-width: calc(100% - 1.5em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+#settings-local-tools .local-work { margin-bottom: var(--s3); }
+#settings-local-tools .profile-tools, #saved-work-list li { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+#settings-local-tools .local-work > section { padding: var(--s3); }
+#settings .launch-tools { position: static; margin: var(--s3) 0; }

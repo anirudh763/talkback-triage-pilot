@@ -6,7 +6,7 @@
   "outputDirectory": "docs",
   "rewrites": [
     {
-      "source": "/:page(overview|workbench|reports|settings|ablation|statistics|system)",
+      "source": "/:page(overview|workbench|reports|settings|ablation|statistics|not-found)",
       "destination": "/index.html"
     }
   ],

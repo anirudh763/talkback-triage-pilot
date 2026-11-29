@@ -5,13 +5,14 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
 const docs = path.join(__dirname, '../docs');
-const routes = ['/workbench', '/ablation', '/statistics', '/system', '/settings'];
+const routes = ['/workbench', '/ablation', '/statistics', '/overview', '/settings'];
+const canonical = ['/workbench', '/workbench?tool=ablation', '/reports', '/overview', '/settings'];
 const evidence = process.env.EVIDENCE_DIR || path.join(__dirname, '../../artifacts/verification/product-repair-20261116/cuereport');
 fs.mkdirSync(evidence, {recursive:true});
 const types = {'.html':'text/html','.woff2':'font/woff2','.ttf':'font/ttf','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  const file = path.join(docs, routes.includes(url.pathname) ? 'index.html' : url.pathname);
+  const file = path.join(docs, routes.includes(url.pathname) || canonical.includes(url.pathname) ? 'index.html' : url.pathname);
   if (!file.startsWith(docs + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end(); return; }
   res.setHeader('Content-Type', types[path.extname(file)] || 'text/plain'); fs.createReadStream(file).pipe(res);
 });
@@ -24,16 +25,17 @@ const server = http.createServer((req, res) => {
     const context = await browser.newContext();
     const page = await context.newPage();
     const errors = []; page.on('pageerror', error => errors.push(error.message));
-    const titles = ['Workbench', 'Step-removal comparison', 'Statistics', 'System', 'Settings'];
+    const titles = ['Workbench', 'Step-removal comparison', 'Reports', 'Overview', 'Settings'];
     let scans = 0;
     for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({width, height:900});
       for (let i=0;i<routes.length;i++) {
         await page.goto(base + routes[i]);
+        await page.waitForURL(base + canonical[i]);
         const heading = page.locator('main h1:visible');
         await assert.equal(await heading.textContent(), titles[i]);
         await page.reload(); await assert.equal(await heading.textContent(), titles[i]);
-        assert.match(await page.title(), new RegExp(titles[i]));
+        assert.match(await page.title(), new RegExp(i === 1 ? 'Workbench' : titles[i]));
         assert.equal(await page.locator('#rail a[aria-current=page]').count(), 1);
         if (routes[i] === '/statistics') {
           const tabs = page.getByRole('navigation', { name: 'Report views', exact: true });
@@ -66,7 +68,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('.canonical-nav a:visible').count(),4);
     for(let i=0;i<12;i++){await page.keyboard.press('Tab');assert.equal(await page.locator('#rail').evaluate(el=>el.contains(document.activeElement)),true);}
     await page.keyboard.press('Escape');assert.equal(await page.locator('#btn-menu').getAttribute('aria-expanded'),'false');
-    await page.goto(base + '/system');
+    const diagnostics = await page.goto(base + '/system');
     if ((process.env.CUEREPORT_BASE_URL || process.env.TB_BASE_URL)) {
       await page.waitForFunction(() => document.querySelector('#system-status').textContent.startsWith('Updated'));
       assert.match(await page.textContent('#system-data'), /cuereport/);
@@ -79,7 +81,7 @@ const server = http.createServer((req, res) => {
       await page.unroute('**/metrics'); await page.locator('#system-refresh').click();
       await page.waitForFunction(() => document.querySelector('#system-status').textContent.startsWith('Updated'));
     } else {
-      await page.waitForFunction(() => document.querySelector('#system-status').textContent.includes('unavailable'));
+      assert.equal(diagnostics.status(), 404);
     }
     await page.goto(base + '/ablation?report=WP-20770');
     assert.equal(await page.inputValue('#ablation-report'), 'WP-20770');
@@ -95,6 +97,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.inputValue('#in-title'), 'Independent tab title');
     assert.equal(await other.inputValue('#ablation-report'), 'WP-20770');
     await page.setViewportSize({width:1440,height:900});
+    if (!(await page.locator('.canonical-nav').isVisible())) await page.locator('#btn-menu').click();
     await page.getByRole('navigation',{name:'Main',exact:true}).getByRole('link',{name:'Reports',exact:true}).click();
     await page.goBack(); assert.equal(new URL(page.url()).pathname, '/workbench');
     await page.goForward(); assert.equal(new URL(page.url()).pathname, '/reports');

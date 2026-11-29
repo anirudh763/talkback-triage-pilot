@@ -77,7 +77,7 @@ async function checkNativeAudio(page) {
     .getByRole('link', { name: 'Workbench', exact: true }).click();
   await page.locator('#sample-scenario>summary').press('Enter');
   await page.locator('#run-demo').click();
-  await page.locator('#demo-status').filter({ hasText: 'Offline check complete' }).waitFor();
+  await page.locator('#demo-status').filter({ hasText: 'Check complete' }).waitFor();
   assert.deepEqual(await page.evaluate(() => [cueProbe.starts, cueProbe.meters.length, cueProbe.connections]), [1, 1, 2]);
   assert.equal(await page.evaluate(() => CueAudio.cue('demo')), false);
   assert.equal(await page.evaluate(() => CueAudio.cue('typing')), false);

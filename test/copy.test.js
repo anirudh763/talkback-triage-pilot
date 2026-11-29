@@ -11,7 +11,7 @@ const check = html.slice(html.indexOf('<section class="screen" id="check"'), htm
 assert.ok(check.length > 2000, "found the Check and Draft screens in src/app.html");
 const text = check.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8");
-const checkerReadme = readme.slice(readme.indexOf("## Report checker"));
+const checkerReadme = readme.slice(readme.indexOf("## Limits and next steps"));
 const methods = html.slice(html.indexOf('<section class="screen" id="about"'));
 
 const OVERCLAIM = /\b(reproducible|ready to (fix|act)|actionable|needs to reproduce it|developer needs to reproduce|guarantee)/i;

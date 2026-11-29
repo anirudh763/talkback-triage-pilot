@@ -19,11 +19,11 @@ Run `npm start` from the repository and open the Workbench URL it prints. The ch
 
 ## Report checker
 
-Open **Report** (`#/check`) from the public landing page or use the local **Workbench**. Choose a public sample or paste your own report. The checks cover steps, versions, device, expected and actual behavior, and where in the app.
+Open **Workbench** (`/workbench`). Choose a public sample or paste your own report. The checks cover steps, versions, device, expected and actual behavior, and where in the app.
 
-On desktop, Report groups the editor, missing details and exportable draft in adjacent panels; the same controls stack on smaller screens. The original Markdown preview remains below (headings, lists, quotes, code and bold; other Markdown shows as text). Text the checker matched is highlighted where it appears. Each detail it did not find becomes a prompt where you type it in your own words and **Add to report**; the report is then checked again. Nothing is filled in for you. Each detail is also listed as Found, Incomplete, Not found, Optional or Not needed, in text and with an icon.
+On desktop, Workbench groups the editor, missing details and exportable draft in adjacent panels; the same controls stack on smaller screens. The original Markdown preview remains below (headings, lists, quotes, code and bold; other Markdown shows as text). Text the checker matched is highlighted where it appears. Each detail it did not find becomes a prompt where you type it in your own words and **Add to report**; the report is then checked again. Nothing is filled in for you. Each detail is also listed as Found, Incomplete, Not found, Optional or Not needed, in text and with an icon.
 
-**Draft** (`#/draft`) opens the draft on its own screen: your report rearranged under the headings a developer looks for, with what to add marked `[ADD: ...]`, ready to copy or download as Markdown. **Examples** (`#/examples`) lists the 75 dataset reports with filters (app, a detail not found, title text); each opens in Report and links to its GitHub issue. The study is under **Research** (`#/research`, `#/research/labels`, `#/research/methods`). The page is light by default, including when your system prefers dark; **Dark theme** in the menu switches and is remembered. Old links (`#check?report=…`, `#pilot`, `#label`, `#about`) still work.
+**Go to draft** moves focus to the Markdown draft on the same page. **Compare steps** opens the step-removal panel (`/workbench?tool=ablation`). **Examples** (`/workbench?tool=examples`) lists the 75 public reports with filters. Expand an example to read it or load it in Workbench. **Reports** (`/reports`) contains Results, Labels, Methods and Saved runs. Old links keep resolving, including public report IDs. The rail stays light by default. **Theme** in Settings changes it. The local Python runtime exposes diagnostics at `/system`. The hosted build does not serve that route.
 
 **Import a public GitHub issue** fetches only an issue you choose to import. Optional local profiles and encrypted backups are available without a server. See [hosted QA and pricing proposals](proposals/HOSTED_QA.md) and [FinOps notes](proposals/FINOPS_AND_PRICING.md) for future service ideas.
 
@@ -49,26 +49,13 @@ It finds missing sections only. A report with every section is not necessarily r
 
 The checker and offline comparison make no provider calls. Live model requests require a supported Claude runtime and an explicit action. Long reports can require a separate confirmation before the first 6,000 characters are sent. The optional private server receives drafts only through an explicit save. The shipped Supabase reference connector has no configured host.
 
-**Offline and install.** After one visit the page works without a network: a service worker keeps the page, its fonts and icons in a versioned cache. Online it always fetches the latest page first. It has a web app manifest and SVG and PNG icons, so browsers that support installing web apps can offer to install it; installing has not been tried by hand. The browser test turns the network off, reloads, and checks a sample. Without JavaScript the page shows a message pointing here.
+**Offline and install.** After one visit the page works without a network: a service worker keeps the page, its fonts and icons in a versioned cache. Online it always fetches the latest page first. It has a web app manifest and SVG and PNG icons, so browsers that support installing web apps can offer to install it; installing has not been tried by hand. The browser tests check a sample offline and exercise two consecutive builds. A device still running the previous cache-first worker may show the old page on its first visit after this upgrade. The new worker activates when its copy is complete. Activation keeps open tabs and their drafts. Subsequent online navigations fetch current HTML first, and only older CueReport cache entries for the same installation are removed. Without JavaScript the page shows a message pointing here.
 
 **Accessibility.** The browser gates check accessible names, keyboard navigation, focus, live-region updates and layout at 320, 768 and 1440 px. Automated checks cover the routes and states listed in [the walkthrough](DEMO_WALKTHROUGH.md). Human screen-reader testing is outside those results.
 
-**Security.** The public issue importer validates the GitHub URL shape, requests only `api.github.com`, omits credentials, rejects redirects, times out after 10 seconds and bounds the response to 256 KiB. Imported strings are rendered as text. The workflow `.github/workflows/talkback-triage.yml` runs the repository's deterministic checker in dry-run mode on opened/edited issues and can also be called by another workflow. To post a comment or add the `needs: talkback-details` label, explicitly opt into `post_comment` or `apply_label`; the caller must grant `issues: write`, and the label must already exist. Actions are pinned to full commit SHAs. No issue text is interpolated into shell commands; the checker logs only the issue number and fixed result keys.
+**Security.** The public issue importer validates the GitHub URL shape, requests only `api.github.com`, omits credentials, rejects redirects, times out after 10 seconds and bounds the response to 256 KiB. Imported strings are rendered as text. The [README includes the copyable installation workflow](../README.md#try-it).
 
-To call the workflow from your own issue workflow, pin it to a reviewed 40-character commit SHA (replace the placeholder below). Leave both inputs false for dry-run behavior; the example explicitly opts into a public comment. Grant `issues: write` only when you opt into a comment or label:
-
-```yaml
-jobs:
-  report-check:
-    permissions:
-      contents: read
-      issues: write
-    uses: anirudh763/talkback-triage-pilot/.github/workflows/talkback-triage.yml@<reviewed-40-character-commit-sha>
-    with:
-      source_ref: <same-reviewed-40-character-commit-sha>
-      post_comment: true
-      apply_label: false
-```
+The issue workflow runs on opened, edited, and labelled issues. It uses the default GitHub token with `issues: write`. The `label` input defaults to `accessibility`. The checker fetches the current issue, so queued runs use the latest text and labels. It maintains one bot comment while required details are missing and clears it when the gaps are resolved. The reusable `post_comment: false` input writes a run summary alone. The workflow calls no model. Issue text stays out of shell commands and logs.
 
 ## Use it in your own repo
 
@@ -358,7 +345,7 @@ Reproduce these numbers with `node scripts/analyze.js rmw9sfcx9`.
 
 The next step is human labels from at least two people working independently. [LABELING.md](LABELING.md) has the rubric and the procedure. In short:
 
-1. In the app's **Research > Labels** screen (`#/research/labels`), start with the **5-report starter set**. Don't look at the AI's answers; that screen never shows them.
+1. In the app's **Reports > Labels** screen (`/reports?view=labels`), start with the **5-report starter set**. Don't look at the AI's answers; that screen never shows them.
 2. Answer two questions per report:
    - "Could a developer start reproducing this issue with the information here?"
    - "Could a TalkBack user finish the task?"

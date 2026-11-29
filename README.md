@@ -1,52 +1,82 @@
 # CueReport
 
-CueReport checks Android accessibility bug reports for missing reproduction details and turns them into Markdown drafts.
+[![CI](https://github.com/anirudh763/talkback-triage-pilot/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/anirudh763/talkback-triage-pilot/actions/workflows/checks.yml)
 
-[Try CueReport](https://talkback-triage-pilot.vercel.app/)
+CueReport helps Android accessibility reporters and maintainers find missing reproduction details and prepare a Markdown draft. CueReport is the tool. TalkBack Triage Pilot is the study it came from.
 
-![CueReport Workbench showing an issue and its completeness checks](assets/readme/workbench.png)
+[Open CueReport](https://talkback-triage-pilot.vercel.app/overview)
+
+![CueReport Workbench with the report editor and its checks](assets/verification/one-route-per-screen/after-workbench-1440x900.png)
+
+## The problem
+
+A maintainer needs to recreate what the reporter did before deciding what broke. “TalkBack doesn't work” can describe several failures that look the same in a ticket. The app version, Android version, affected screen, gesture and spoken result help the maintainer follow the same steps. When those details are absent, the report can spend days in a comment thread before anyone can test it.
+
+## The idea
+
+The checker looks for cues in the report text and shows the passages it recognized. It runs in the browser without sending pasted text to a provider. The same rules can run on a GitHub issue when its repository installs the workflow. A reporter can inspect the matches and supply the missing details from their own device.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Report["Paste a report in the browser"] --> Checker["Deterministic checker"]
+    Action["Check a labelled issue through GitHub Actions"] --> Checker
+    Checker --> Gaps["Show recognized details and gaps"]
+    Gaps --> Draft["Review and export a Markdown draft"]
+    Gaps --> Comment["Update one GitHub issue reminder"]
+```
+
+1. Paste a report into Workbench or load a public example.
+2. Read the checks and add what you observed. The prepared draft marks remaining gaps.
+3. Review the draft in the same Workbench page. Copy it or download Markdown for your existing issue process.
+4. On a GitHub repository with the workflow, a matching issue receives one reminder while details are missing. Edits update the same comment. Resolving the gaps removes the reminder.
 
 ## Try it
 
-Use Node.js 18 or later and start the app from the repository root.
+Use Node.js 18 or later and run this from the repository root.
 
 ```sh
 npm start
 ```
 
-Open the Workbench address printed in the terminal. Use a public sample or paste a report. The checklist updates as you edit, so you can see which details still need attention before you share it. Open Draft under Report tools to copy or download the result. This local path requires neither an account nor a model provider.
+Open the Workbench address printed in the terminal. You should see a sample, the checks, and the draft farther down the same page. Choose **Compare steps** to see how removing TalkBack steps changes the rules check, or open **Examples** to browse the source reports. Use the [demo walkthrough](handbook/DEMO_WALKTHROUGH.md) to follow the process from report to export.
 
-## What it does
+To install the issue checker, save this file as `.github/workflows/accessibility-report-check.yml` in your repository.
 
-### Report checker
+```yaml
+name: Accessibility report check
+on:
+  issues:
+    types: [opened, edited, labeled]
+permissions:
+  issues: write
+jobs:
+  check:
+    uses: anirudh763/talkback-triage-pilot/.github/workflows/talkback-triage.yml@dba1f61fd4c8a421b3fae65f71f7fc2af78d0740
+    with:
+      source_ref: dba1f61fd4c8a421b3fae65f71f7fc2af78d0740
+      label: accessibility
+```
 
-- Checks for reproduction steps, TalkBack instructions when relevant, app and device information, expected and actual behavior, and the affected screen.
-- Shows which passages support each check and leaves missing details for the reporter to supply in their own words.
-- Compares a public sample as filed with a version that omits a specific detail so you can inspect how the checklist changes.
-- Prepares a Markdown draft for an existing issue workflow and lets you choose when to copy or download it.
+The workflow uses the default GitHub token and makes no AI calls. Tag an issue with your chosen label to run the check. To update the pin, review a newer CueReport commit and replace both SHAs with that full commit SHA.
 
-## How it works
+## The study
 
-A static browser app runs a deterministic checklist and builds the draft locally. The public demo uses the committed static build. Importing a public GitHub issue makes an explicit request to GitHub. The [architecture guide](handbook/ARCHITECTURE.md) describes browser state, the optional persistence server, and how they fit together.
+The archive includes 75 public accessibility issues, not only bug reports. It also includes requests such as [AntennaPod issue 8145](https://github.com/AntennaPod/AntennaPod/issues/8145). The saved model run covered 53 reports and produced 187 answers. Removing TalkBack steps shifted 12 of 32 paired reports toward “needs more evidence” and one the other way. The exact two-sided McNemar p-value was 0.0034, unadjusted. This was a single run. The model version was unrecorded, and there were no human labels. The result measures how judgments changed when details were removed. [Study methods and data](handbook/REFERENCE.md)
 
-## Evidence
+## Design decisions
 
-- The study archive contains [75 public accessibility issues](data/issues.json). It describes its sources as “an accessibility-issue sample, not only bug reports,” with entries like [AntennaPod’s accessibility feature request](https://github.com/AntennaPod/AntennaPod/issues/8145).
-- The analyzed run covers [53 reports](results/pilot_run2_summary.txt).
-- In the paired comparison, [12 of 32 reports](results/pilot_run2_summary.txt) moved to “needs more evidence” after TalkBack steps were removed.
+- We chose rules over a model for the checker because people can inspect the evidence each rule found. The cost is that the checker misses phrases and formats it was never written to recognize.
+- We chose browser storage over a hosted draft database because reports can contain private details. The cost is that a browser reset or a different device can leave a reporter without the draft unless they exported it.
+- We chose one editable issue reminder over a new comment on each edit because maintainers need to see what still needs work. The cost is that old versions of the reminder are harder to reconstruct from the issue thread.
 
-## Limits
+## Limits and next steps
 
-- The checker finds missing sections only and has no user validation. It looks for English-language evidence. [AntennaPod #6598](https://github.com/AntennaPod/AntennaPod/issues/6598) shows how a detailed report can still require follow-up.
-- The exploratory model run measures how judgments change when evidence is removed. Human-label accuracy remains unmeasured.
-- The public demo handles drafts in the browser. Server-backed workspaces and operational diagnostics require the optional local server.
+The checker finds missing sections only. A report with all the details can still require follow-up, as in [AntennaPod issue 6598](https://github.com/AntennaPod/AntennaPod/issues/6598). The tool has no user validation yet. The browser checker uses English evidence patterns. A missing match can mean a detail is absent or that the rule did not recognize the wording.
 
-## More
-
-Use the [demo walkthrough](handbook/DEMO_WALKTHROUGH.md) for a guided example and the [reference](handbook/REFERENCE.md) for the checker rules, study methods, result qualifications, and issue form. See the [handbook index](handbook/README.md) for data provenance, server setup, verification notes, and contribution guidance.
+I would next ask reporters and maintainers to try the same workflow on real reports with permission. I would first measure how often a maintainer can start reproducing without a follow-up question, then examine where the checker missed a detail the maintainer found.
 
 ## How this was built
 
-The code and documentation were written with AI assistance. The saved study run used Claude (Anthropic) in its Quick setting. See the [citation record](CITATION.cff) to credit the project.
-
-The code uses the [MIT License](LICENSE). The [data guide](handbook/DATA.md) explains source attribution and reuse for the issue text.
+The code and documentation were written with AI assistance. The saved study run used Claude (Anthropic) in its Quick setting. The code is under the [MIT License](LICENSE). See the [handbook](handbook/README.md) for provenance and source attribution.

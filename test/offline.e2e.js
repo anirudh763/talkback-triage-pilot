@@ -12,13 +12,13 @@ const DOCS = path.join(__dirname, "..", "docs");
 const VERSION = require("../package.json").version;
 const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".ttf": "font/ttf", ".png": "image/png", ".svg": "image/svg+xml",
   ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".txt": "text/plain" };
-// Served under /app/ so a worker or manifest with an absolute "/" path would break, as on GitHub Pages' /talkback-triage-pilot/.
-const PREFIX = "/app/";
+// Served under the project prefix so a worker or manifest with an absolute "/" path would break, as on GitHub Pages' /talkback-triage-pilot/.
+const PREFIX = "/talkback-triage-pilot/";
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split("?")[0]);
   if (!url.startsWith(PREFIX)) { res.writeHead(404); res.end(); return; }
   const rest = url.slice(PREFIX.length);
-  const file = path.normalize(path.join(DOCS, rest === "" ? "index.html" : rest));
+  const file = path.normalize(path.join(DOCS, ["","overview","workbench","reports","settings","ablation","statistics"].includes(rest) ? "index.html" : rest));
   if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
   fs.createReadStream(file).pipe(res);
@@ -53,7 +53,7 @@ const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); i
     "CSP still blocks other sites and inline scripts without a hash, and allows the page's own worker");
   if (links.manifest) {
     const m = await (await page.request.get(links.manifest)).json().catch(() => null);
-    ok(m && m.name && m.start_url === "./#/" && m.scope === "./" && m.display === "standalone", "manifest: name, relative start_url and scope, standalone");
+    ok(m && m.name && m.start_url === "./overview" && m.scope === "./" && m.display === "standalone", "manifest: name, relative start_url and scope, standalone");
     const sizes = (m && m.icons || []).map((i) => i.sizes).sort();
     ok(JSON.stringify(sizes) === JSON.stringify(["192x192", "512x512", "512x512"]), "manifest icons: 192, 512 and maskable 512 PNG (" + sizes.join(", ") + ")");
     for (const i of (m && m.icons) || []) {
@@ -97,7 +97,7 @@ const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); i
   await page.waitForFunction(() => document.querySelector('#checklist li[data-key="appVersion"]')?.dataset.status === "present");
   ok((await page.getAttribute('#checklist li[data-key="appVersion"]', "data-status").catch(() => null)) === "present", "offline: pasted text is checked");
   await page.evaluate(() => { location.hash = "#/draft"; }); await page.waitForFunction(() => !document.querySelector("#draft").hidden && document.querySelector("#tpl").textContent.includes("App version: 24.8"));
-  ok((await page.textContent("main h1:visible").catch(() => "")) === "Draft" && /App version: 24\.8/.test(await page.textContent("#tpl").catch(() => "")), "offline: the Draft screen opens with the pasted report");
+  ok((await page.textContent("main h1:visible").catch(() => "")) === "Workbench" && /App version: 24\.8/.test(await page.textContent("#tpl").catch(() => "")), "offline: the one-page Workbench draft opens with the pasted report");
   const font = await page.evaluate(async () => {
     const families = ["Atkinson Hyperlegible", "Inter", "Newsreader"];
     const loaded = await Promise.all(families.map(family => document.fonts.load('16px "' + family + '"')));

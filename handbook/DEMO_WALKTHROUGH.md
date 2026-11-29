@@ -6,7 +6,7 @@ Run `npm start` from the repository root and open the Workbench URL it prints. T
 | --- | --- | --- |
 | 0–20 s | In **Workbench**, open **Sample scenario**, choose **Steps removed**, and press **Run Interactive Demo**. If you see a replacement prompt, confirm it in a fresh demo tab. | CueReport loads the step-removed variant of public WordPress issue #20770. The offline checker finds **4 of 6** required details. |
 | 20–45 s | In **Checks**, find **TalkBack steps**, enter the demo text below, and press its **Add to report** button. | The TalkBack steps appear under their own heading in the report. The live status announces the repair and the checker updates. This text is supplied for the demo. For a real report use gestures the reporter actually performed. |
-| 45–65 s | In **Report tools**, choose **Draft**. Review the added section and any remaining `[ADD: ...]` prompts. | The Markdown draft retains the report’s details and makes missing information visible. |
+| 45–65 s | Choose **Go to draft** within Workbench. Review the added section and any remaining `[ADD: ...]` prompts. | The Markdown draft retains the report’s details and makes missing information visible. |
 | 65–90 s | Choose **Download Markdown**. Open `talkback-report-draft.md` and find the added TalkBack section. | The browser downloads a local file. The offline workflow sends no report or model request. |
 
 ```text
@@ -21,7 +21,7 @@ The archived comparison shows how Claude’s evidence judgment changed when step
 
 - [Controlled copy isolation](../src/core.js#L186) and [variant construction](../src/core.js#L275).
 - [Exact McNemar calculation](../src/core.js#L364) and [independent archive check](../test/paired-evidence.test.cjs#L29).
-- [Draft regression](../test/product-repair.e2e.cjs#L31). The previous test tried to click a link hidden by the canonical layout. It now uses the visible **Draft** link and still checks the bare GitHub handoff and Markdown contents.
+- [Draft regression](../test/product-repair.e2e.cjs#L31). The previous test tried to click a link hidden by the canonical layout. It now uses the visible **Go to draft** button and still checks the bare GitHub handoff and Markdown contents.
 
 ## Accessibility check
 
