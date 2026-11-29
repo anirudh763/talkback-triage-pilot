@@ -1,0 +1,74 @@
+name: CueReport issue feedback smoke fixture
+
+on:
+  push:
+    branches: [ux/one-route-per-screen]
+    paths: [.github/workflows/cuereport-action-smoke.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Download the immutable checker
+        shell: bash
+        env:
+          SOURCE_REF: dba1f61fd4c8a421b3fae65f71f7fc2af78d0740
+        run: |
+          curl --fail --silent --show-error --location \
+            "https://codeload.github.com/anirudh763/talkback-triage-pilot/tar.gz/$SOURCE_REF" |
+            tar -xz --strip-components=1
+      - name: Exercise the issue checker with its default token
+        env:
+          CUEREPORT_LABEL: accessibility
+          CUEREPORT_POST_COMMENT: 'true'
+          CUEREPORT_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node - <<'NODE'
+          const assert = require('node:assert/strict');
+          const {execFileSync} = require('node:child_process');
+          const fs = require('node:fs');
+          const path = process.env.RUNNER_TEMP + '/cuereport-issue-event.json';
+          const issuePath = '/issues/23';
+          const marker = '<!-- cuereport:talkback-check -->';
+          const title = 'TalkBack accessibility workflow verification fixture';
+          const details = [
+            'App version: 1.2.3', 'Device: Google Pixel 8, Android 14', 'Screen: Settings menu',
+            'Steps to reproduce:\n1. Open Settings.\n2. Turn on TalkBack.\n3. Swipe right to Save.',
+            'Expected: The Save control has an accessible name.',
+            'Actual: The Save control is announced as “Button”.'
+          ];
+          async function api(route, method='GET', body) {
+            const response = await fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + route, {
+              method, signal:AbortSignal.timeout(15000),
+              headers:{authorization:'Bearer '+process.env.CUEREPORT_GITHUB_TOKEN,'content-type':'application/json'},
+              body:body === undefined ? undefined : JSON.stringify(body)
+            });
+            if (!response.ok) throw Error('Fixture API response ' + response.status);
+            return response.json();
+          }
+          async function run(omit) {
+            const issue = await api(issuePath, 'PATCH', {title, body:'Synthetic fixture for workflow verification. No defect is reported.\n\n'+details.filter((_,i)=>i!==omit).join('\n\n')});
+            fs.writeFileSync(path, JSON.stringify({issue, repository:{private:false}}));
+            execFileSync(process.execPath, ['scripts/talkback-action.js'], {env:{...process.env,GITHUB_EVENT_PATH:path},stdio:'inherit'});
+            return (await api(issuePath+'/comments')).filter(comment => comment.body.startsWith(marker));
+          }
+          (async () => {
+            assert.equal((await run(-1)).length,0,'complete issue receives no feedback');
+            const first = await run(3);
+            assert.equal(first.length,1,'missing TalkBack steps create one reminder');
+            assert.match(first[0].body,/steps, srSteps/);
+            assert.equal((await run(3))[0].id,first[0].id,'unchanged edits reuse the reminder');
+            const updated = await run(0);
+            assert.equal(updated.length,1);
+            assert.equal(updated[0].id,first[0].id,'edit updates the same comment');
+            assert.match(updated[0].body,/appVersion/);
+            assert.equal((await run(-1)).length,0,'resolving the gaps clears the reminder');
+            console.log('Five live issue feedback states passed.');
+          })().catch(error=>{console.error(error);process.exitCode=1;});
+          NODE
