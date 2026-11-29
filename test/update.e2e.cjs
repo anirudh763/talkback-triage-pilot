@@ -38,13 +38,17 @@ const server = createServer((request, response) => {
     await original.goto(origin + '/workbench');
     const firstKey = 'cuereport_pwa_' + source.version;
     const secondKey = 'cuereport_pwa_' + manifest.version;
-    await original.waitForFunction(async key => navigator.serviceWorker.controller && (await caches.keys()).includes(key), firstKey);
+    await original.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
+    assert(await original.evaluate(async key => (await caches.keys()).includes(key), firstKey));
     await original.locator('#in-body').fill('Keep the open tab and this draft.');
     await original.evaluate(async () => {
       const other = await caches.open('demo_pwa_other');
       await other.put('/shared-asset', new Response('keep'));
       const anotherScope = await caches.open('cuereport_pwa_different-installation');
       await anotherScope.put('/different/index.html', new Response('keep'));
+      const sharedOldBuild = await caches.open('cuereport_pwa_shared-old-build');
+      await sharedOldBuild.put('/index.html', new Response('remove'));
+      await sharedOldBuild.put('/different/index.html', new Response('keep'));
     });
 
     // The old installed worker is actively controlling this page. Serve new HTML before a new worker is offered.
@@ -56,19 +60,23 @@ const server = createServer((request, response) => {
 
     script = nextWorker;
     await returned.evaluate(async () => {
-      const claimed = new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, {once:true}));
+      window.previousWorker = navigator.serviceWorker.controller;
       await (await navigator.serviceWorker.getRegistration()).update();
-      await claimed;
     });
-    await returned.waitForFunction(async ([oldKey,newKey]) => {
-      const keys = await caches.keys();
-      return keys.includes(newKey) && !keys.includes(oldKey);
-    }, [firstKey,secondKey]);
+    await returned.waitForFunction(() => navigator.serviceWorker.controller !== window.previousWorker &&
+      navigator.serviceWorker.controller?.state === 'activated');
+    const activeKeys = await returned.evaluate(() => caches.keys());
+    assert(activeKeys.includes(secondKey));
+    assert(!activeKeys.includes(firstKey));
     assert.equal(await original.locator('#in-body').inputValue(), 'Keep the open tab and this draft.');
     assert.equal(await original.locator('#build-b').count(), 0, 'activation never reloads an open draft');
     const cacheKeys = await returned.evaluate(() => caches.keys());
     assert.equal(cacheKeys.includes('demo_pwa_other'), true);
     assert.equal(cacheKeys.includes('cuereport_pwa_different-installation'), true);
+    assert.deepEqual(await returned.evaluate(async () => {
+      const cache = await caches.open('cuereport_pwa_shared-old-build');
+      return (await cache.keys()).map(request => new URL(request.url).pathname);
+    }), ['/different/index.html'], 'a shared build cache retains only the other installation');
     await context.setOffline(true);
     await returned.goto(origin + '/reports?view=methods');
     assert.equal(await returned.locator('#build-b').count(), 1, 'offline navigations use the newly activated shell');

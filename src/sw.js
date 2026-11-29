@@ -8,6 +8,13 @@ const NAVIGATIONS = new Set(['', 'index.html', 'overview', 'workbench', 'reports
   .map(path => new URL(path, ROOT).pathname));
 const paths = new Map(BUILD.files.map((file) => [new URL(file.path, ROOT).href, file]));
 const hex = (buffer) => [...new Uint8Array(buffer)].map((v) => v.toString(16).padStart(2, '0')).join('');
+async function purgeScope(name) {
+ const cache = await caches.open(name);
+ const entries = await cache.keys();
+ const owned = entries.filter((request) => paths.has(request.url));
+ if (owned.length === entries.length) await caches.delete(name);
+ else await Promise.all(owned.map((request) => cache.delete(request)));
+}
 async function complete() {
  const cache = await caches.open(CACHE);
  return (await Promise.all([...paths.keys()].map((url) => cache.match(url)))).every(Boolean);
@@ -25,14 +32,14 @@ async function prepareFiles() {
 }
 self.addEventListener('install', (event) => event.waitUntil((async () => {
  try { await prepareFiles(); }
- catch (error) { await caches.delete(CACHE); throw error; }
+ catch (error) { await purgeScope(CACHE); throw error; }
  await self.skipWaiting();
 })()));
 self.addEventListener('activate', (event) => event.waitUntil((async () => {
  for (const name of await caches.keys()) {
   if (name === CACHE || !name.startsWith(CACHE_PREFIX)) continue;
-  // A different installation on this origin has its own cached index URL.
-  if (await (await caches.open(name)).match(INDEX)) await caches.delete(name);
+  // Installations on this origin may share a build ID. Remove only this scope’s entries.
+  if (await (await caches.open(name)).match(INDEX)) await purgeScope(name);
  }
  await self.clients.claim();
 })()));

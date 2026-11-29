@@ -1,5 +1,5 @@
 'use strict';
-const BUILD = {"app":"cuereport","appVersion":"0.3.0","version":"9a7a3ff4b84d4b49","files":[{"path":"index.html","mime":"text/html","bytes":528762,"sha256":"705f309058f19ed2ac8d6e98e71c5c4b057fa8b831acea83c534bad4275e2601"},{"path":"manifest.webmanifest","mime":"application/manifest+json","bytes":678,"sha256":"7494a649438ceaf7538a8994a0cbf5777714982d2d2ac5caca489d63deee9b80"},{"path":"icon.svg","mime":"image/svg+xml","bytes":486,"sha256":"0c50c3638ddfe1ea526a4f67296446b5bb470d1b08bf986f2409ae90a371a601"},{"path":"icon-192.png","mime":"image/png","bytes":1109,"sha256":"5c0e61e0530b07089e61c70320ca560213b6f1ea3b3f00b92e4bbf78eb0e8253"},{"path":"icon-512.png","mime":"image/png","bytes":4887,"sha256":"35cad0e790e64b8c39f0bcb5bd79cdc45559fc8f809313f5aa8f6020712d95f3"},{"path":"icon-maskable.png","mime":"image/png","bytes":4887,"sha256":"35cad0e790e64b8c39f0bcb5bd79cdc45559fc8f809313f5aa8f6020712d95f3"},{"path":"apple-touch-icon.png","mime":"image/png","bytes":1018,"sha256":"6691c47abec46b2cfab5d13421b907b482364b5a294b57e5d8467ff581f434ef"},{"path":"atkinson-hyperlegible-latin-400-normal.woff2","mime":"font/woff2","bytes":17208,"sha256":"d64ba838ef5472bba248620ec4fd8b5aa7cf0db2908e0bb230600caf279ba7bc"},{"path":"atkinson-hyperlegible-latin-700-normal.woff2","mime":"font/woff2","bytes":17524,"sha256":"140e2bd25a7315c8a062508391426b0d8c3297400c947b8d847be28f73a199f0"},{"path":"newsreader-variable.ttf","mime":"font/ttf","bytes":451664,"sha256":"8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1"},{"path":"inter-variable.ttf","mime":"font/ttf","bytes":876576,"sha256":"29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"}]};
+const BUILD = {"app":"cuereport","appVersion":"0.3.0","version":"adb394345ce99c59","files":[{"path":"index.html","mime":"text/html","bytes":528762,"sha256":"705f309058f19ed2ac8d6e98e71c5c4b057fa8b831acea83c534bad4275e2601"},{"path":"manifest.webmanifest","mime":"application/manifest+json","bytes":678,"sha256":"7494a649438ceaf7538a8994a0cbf5777714982d2d2ac5caca489d63deee9b80"},{"path":"icon.svg","mime":"image/svg+xml","bytes":486,"sha256":"0c50c3638ddfe1ea526a4f67296446b5bb470d1b08bf986f2409ae90a371a601"},{"path":"icon-192.png","mime":"image/png","bytes":1109,"sha256":"5c0e61e0530b07089e61c70320ca560213b6f1ea3b3f00b92e4bbf78eb0e8253"},{"path":"icon-512.png","mime":"image/png","bytes":4887,"sha256":"35cad0e790e64b8c39f0bcb5bd79cdc45559fc8f809313f5aa8f6020712d95f3"},{"path":"icon-maskable.png","mime":"image/png","bytes":4887,"sha256":"35cad0e790e64b8c39f0bcb5bd79cdc45559fc8f809313f5aa8f6020712d95f3"},{"path":"apple-touch-icon.png","mime":"image/png","bytes":1018,"sha256":"6691c47abec46b2cfab5d13421b907b482364b5a294b57e5d8467ff581f434ef"},{"path":"atkinson-hyperlegible-latin-400-normal.woff2","mime":"font/woff2","bytes":17208,"sha256":"d64ba838ef5472bba248620ec4fd8b5aa7cf0db2908e0bb230600caf279ba7bc"},{"path":"atkinson-hyperlegible-latin-700-normal.woff2","mime":"font/woff2","bytes":17524,"sha256":"140e2bd25a7315c8a062508391426b0d8c3297400c947b8d847be28f73a199f0"},{"path":"newsreader-variable.ttf","mime":"font/ttf","bytes":451664,"sha256":"8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1"},{"path":"inter-variable.ttf","mime":"font/ttf","bytes":876576,"sha256":"29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"}]};
 const ROOT = new URL('./', self.location.href);
 const CACHE_PREFIX = BUILD.app.replaceAll('-','_') + '_pwa_';
 const CACHE = CACHE_PREFIX + BUILD.version;
@@ -8,6 +8,13 @@ const NAVIGATIONS = new Set(['', 'index.html', 'overview', 'workbench', 'reports
   .map(path => new URL(path, ROOT).pathname));
 const paths = new Map(BUILD.files.map((file) => [new URL(file.path, ROOT).href, file]));
 const hex = (buffer) => [...new Uint8Array(buffer)].map((v) => v.toString(16).padStart(2, '0')).join('');
+async function purgeScope(name) {
+ const cache = await caches.open(name);
+ const entries = await cache.keys();
+ const owned = entries.filter((request) => paths.has(request.url));
+ if (owned.length === entries.length) await caches.delete(name);
+ else await Promise.all(owned.map((request) => cache.delete(request)));
+}
 async function complete() {
  const cache = await caches.open(CACHE);
  return (await Promise.all([...paths.keys()].map((url) => cache.match(url)))).every(Boolean);
@@ -25,14 +32,14 @@ async function prepareFiles() {
 }
 self.addEventListener('install', (event) => event.waitUntil((async () => {
  try { await prepareFiles(); }
- catch (error) { await caches.delete(CACHE); throw error; }
+ catch (error) { await purgeScope(CACHE); throw error; }
  await self.skipWaiting();
 })()));
 self.addEventListener('activate', (event) => event.waitUntil((async () => {
  for (const name of await caches.keys()) {
   if (name === CACHE || !name.startsWith(CACHE_PREFIX)) continue;
-  // A different installation on this origin has its own cached index URL.
-  if (await (await caches.open(name)).match(INDEX)) await caches.delete(name);
+  // Installations on this origin may share a build ID. Remove only this scope’s entries.
+  if (await (await caches.open(name)).match(INDEX)) await purgeScope(name);
  }
  await self.clients.claim();
 })()));
