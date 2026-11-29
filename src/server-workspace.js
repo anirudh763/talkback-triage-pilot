@@ -2,7 +2,7 @@
 (() => {
   if (typeof window === 'undefined') return;
   const enabled = !!document.querySelector('meta[name="server-persistence"][content="enabled"]');
-  const state = {enabled, session:null, workspace:null, workspaces:[], runs:[], snapshots:[], current:null, status:enabled?'Connecting…':'Server storage is unavailable on this host.', dirty:false, busy:false};
+  const state = {enabled, session:null, workspace:null, workspaces:[], runs:[], snapshots:[], current:null, status:enabled?'Connecting…':'', dirty:false, busy:false};
   const listeners = new Set();
   const savedKeys = new Set();
   let bridge = {}, starting = null, currentKey = '', saving = false, generation = 0;
@@ -184,8 +184,9 @@
   function button(text,action){const item=node('button',text,{type:'button',class:'button btn secondary'});item.addEventListener('click',()=>Promise.resolve(action()).catch(error=>note(error.message)));return item;}
   class ServerWorkspace extends HTMLElement {
     connectedCallback(){
+      if(!enabled){this.hidden=true;return;}
       if(this.built)return;this.built=true;this.classList.add('server-workspace');
-      this.heading=node('h2',this.getAttribute('view')==='reports'?'Saved runs':this.getAttribute('view')==='overview'?'Workspace status':'Server workspace');
+      this.heading=node('h2',this.getAttribute('view')==='reports'?'Workspace records':this.getAttribute('view')==='overview'?'Workspace status':'Server workspace');
       this.status=node('p','',{role:'status','aria-live':'polite','aria-atomic':'true',class:'server-save-status'});
       this.append(this.heading,this.status);this.controls=node('div',null,{class:'server-workspace-actions'});this.append(this.controls);
       this.retry=button('Connect guest workspace',()=>init());this.controls.append(this.retry);
@@ -200,13 +201,6 @@
     disconnectedCallback(){this.unsubscribe?.();this.unsubscribe=null;this.built=false;this.optionKey=this.runKey=this.snapshotKey=null;this.replaceChildren();}
     buildSettings(){
       const hint=node('p','Snapshots stay on this server’s persistent volume. Download an export before relying on a single device.');this.append(hint);
-      this.auth=node('details',null);this.auth.append(node('summary','Account on this server'));
-      const form=node('form',null);this.auth.append(form);
-      const user=node('input',null,{name:'username',type:'email',autocomplete:'username',required:'',maxlength:'100'});const userLabel=node('label','Email');userLabel.append(user);
-      const password=node('input',null,{name:'password',type:'password',autocomplete:'current-password',required:'',minlength:'12',maxlength:'128'});const passLabel=node('label','Password');passLabel.append(password);
-      const mode=node('select',null,{'aria-label':'Account action'});mode.append(node('option','Sign in',{value:'login'}),node('option','Create account',{value:'signup'}));mode.onchange=()=>password.autocomplete=mode.value==='signup'?'new-password':'current-password';
-      const submit=node('button','Continue',{type:'submit',class:'button btn primary'});form.append(userLabel,passLabel,mode,submit,node('p','This is an account on this server. No external identity verification or email recovery is configured.'));
-      form.addEventListener('submit',async event=>{event.preventDefault();if(await authenticate(mode.value,user.value,password.value))password.value='';});this.append(this.auth);
       this.snapshots=node('div',null,{class:'server-snapshots'});this.append(node('h3','Snapshots'),this.snapshots);
     }
     update(){
@@ -217,7 +211,6 @@
       this.saveButton.hidden=this.getAttribute('view')==='overview';this.snapshotButton.hidden=this.getAttribute('view')!=='settings';this.logOut.hidden=!state.session||this.getAttribute('view')!=='settings';
       const options=state.workspaces.map(w=>[w.id,w.name||w.title]);if(JSON.stringify(options)!==this.optionKey){this.optionKey=JSON.stringify(options);this.select.replaceChildren(...options.map(([id,name])=>node('option',name,{value:id})));}if(state.workspace)this.select.value=state.workspace.id;
       this.summary.textContent=state.session?`${state.session.role==='account'?'Account':'Guest'} · ${state.workspace?.name||state.workspace?.title||'Workspace'} · ${state.runs.length} saved runs shown`:'Your browser drafts are retained. Connect a guest workspace to save on this server.';
-      if(this.auth){this.auth.hidden=!state.session?.auth_enabled||state.session.role==='account';if(this.auth.hidden)this.auth.querySelector('[name=password]').value='';}
       if(this.getAttribute('view')==='reports'){
         const key=JSON.stringify([state.runs,!!bridge.restore]);if(key!==this.runKey){this.runKey=key;this.list.replaceChildren();if(!state.runs.length)this.list.append(node('p','No saved runs in this workspace.'));
           for(const run of state.runs){const section=node('section',null,{class:'server-run'});section.append(node('h3',run.title),node('p',run.kind+' · '+run.source+' · '+new Date(run.created_at).toLocaleString()));

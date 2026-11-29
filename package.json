@@ -5,7 +5,7 @@
   "description": "CueReport checks and prepares Android accessibility reports offline. This repository also hosts the TalkBack Triage Pilot study.",
   "license": "MIT",
   "author": "Anirudh Yadav Boosa",
-  "homepage": "https://anirudh763.github.io/talkback-triage-pilot/",
+  "homepage": "https://talkback-triage-pilot.vercel.app/",
   "repository": {
     "type": "git",
     "url": "https://github.com/anirudh763/talkback-triage-pilot.git"

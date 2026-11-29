@@ -56,8 +56,8 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
 <main id="main">
 <noscript><div class="noscript"><p><strong>This page needs JavaScript.</strong> The report checker and the study results run as scripts in your browser; nothing is sent anywhere. Turn JavaScript on and reload, or read how the checker works and the study's results in the <a href="https://github.com/anirudh763/talkback-triage-pilot#readme">README on GitHub</a>.</p></div></noscript>
 
-<section class="screen" id="overview" aria-labelledby="h-overview" hidden><header><h1 id="h-overview" tabindex="-1">Overview</h1></header><p>Prepare accessibility reports and compare the evidence recognized by the offline checker.</p><server-workspace view="overview"></server-workspace><section class="box pad stack"><h2>Check a report</h2><p>Paste a report, review missing details, then save or export the result.</p><div class="row"><a class="btn primary" href="/workbench">Open Workbench</a><a class="btn" href="/workbench?tool=ablation&report=WP-20770">Compare public sample</a><a href="/reports">Review saved runs</a></div></section></section>
-<section class="screen" id="saved-reports" aria-labelledby="h-saved-reports" hidden><header><h1 id="h-saved-reports" tabindex="-1">Reports</h1></header><server-workspace view="reports"></server-workspace><section id="restored-evaluation" class="box pad stack" hidden></section></section>
+<section class="screen" id="overview" aria-labelledby="h-overview" hidden><header><h1 id="h-overview" tabindex="-1">Overview</h1></header><p>Prepare accessibility reports and compare the evidence recognized by the offline checker.</p><server-workspace view="overview"></server-workspace><section class="box pad stack"><h2>Check a report</h2><p>Paste a report, review missing details, then save or export the result.</p><div class="row"><a class="btn primary" href="/workbench">Open Workbench</a><a class="btn" href="/workbench?tool=ablation&report=WP-20770">Compare public sample</a><a href="/reports?view=saved">Review saved runs</a></div></section></section>
+<section class="screen" id="saved-reports" aria-labelledby="h-saved-reports" hidden><header><h1 id="h-saved-reports" tabindex="-1">Reports</h1></header><p id="browser-saved-empty">No saved runs yet. Drafts are kept in this browser.</p><server-workspace view="reports"></server-workspace><section id="restored-evaluation" class="box pad stack" hidden></section></section>
 <section class="screen" id="settings" aria-labelledby="h-settings" hidden><header><h1 id="h-settings" tabindex="-1">Settings</h1></header><server-workspace view="settings"></server-workspace><section class="box pad stack"><h2>Sound cues</h2><p>Optional short tones for completed actions. Off until enabled in this visit; text updates always remain active.</p><button class="btn" id="audio-toggle" type="button" aria-pressed="false">Enable sound cues</button><label for="audio-volume">Sound cue volume</label><input id="audio-volume" type="range" min="0" max="1" step="0.05" value="0.25"><p id="audio-status" role="status">Sound cues off. Shortcut: Alt+Shift+M outside text fields.</p></section><section class="box pad stack"><h2>Browser drafts</h2><button class="btn" id="import-browser-draft" type="button">Import previous browser draft</button><p id="browser-import-status" role="status">Import is explicit. Existing browser and encrypted copies are retained.</p><div id="settings-local-tools"></div></section><details class="box pad"><summary>Service diagnostics</summary><a href="/system">Open service diagnostics</a></details></section>
 <div id="canonical-tools" class="canonical-tools" hidden><details id="save-options"><summary>Evidence to save</summary><label for="cue-record-kind">Evidence type</label><select id="cue-record-kind"><option value="report">Current report and checks</option><option value="ablation">Current comparison</option><option value="evaluation">Selected evaluation summary</option></select></details><server-workspace view="workbench"></server-workspace><p id="cue-unsynced" role="status"></p></div>
 
@@ -117,7 +117,7 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
           <p class="small muted" id="import-status" role="status" aria-live="polite"></p>
           <p class="small muted">Import replaces the current report.</p>
         </details>
-        <a href="https://anirudh763.github.io/a11y-issue-warehouse/#/explore?q=TalkBack">Explore related source issues</a>
+        <a href="https://github.com/anirudh763/a11y-issue-warehouse">Explore related source issues</a>
         <details><summary>GitHub Action preview</summary><p>Workflow outline, not runnable YAML — no bot is installed or running.</p><button type="button" class="btn" id="bot-dry-run">Preview check on current report</button><pre id="bot-output" role="status"></pre><pre>on: issues.opened
 steps:
   - validate report fields
@@ -263,14 +263,15 @@ steps:
 <section class="screen" id="pilot" aria-labelledby="h-pilot" hidden>
   <header>
     <h1 id="h-pilot" tabindex="-1">Results</h1>
-    <nav class="subnav" aria-label="Research sections" data-sub="research"></nav>
     <p class="lede" id="pilot-lede"></p>
-    <p class="small muted">The 75 issues are an accessibility-issue sample, not only bug reports: by their GitHub type labels, 24 are bugs or crashes, 29 are feature requests or enhancements (for example <a href="https://github.com/AntennaPod/AntennaPod/issues/8145" rel="noopener">AntennaPod #8145</a>, an accessibility concern labelled "Type: Feature request"), 1 is a task and 21 have no type label.</p>
-    <p class="small muted">Exploratory study · Human validation pending.</p>
+    <p class="finding" id="report-summary"></p>
   </header>
 
   <div class="tablewrap" id="coverage" tabindex="0" role="region" aria-label="How often each detail appears in the filed reports"></div>
 
+  <details id="archived-details" class="research-details">
+    <summary>Archived runs and per-report details</summary>
+    <p class="small muted">The 75 issues are an accessibility-issue sample, not only bug reports: by their GitHub type labels, 24 are bugs or crashes, 29 are feature requests or enhancements (for example <a href="https://github.com/AntennaPod/AntennaPod/issues/8145" rel="noopener">AntennaPod #8145</a>, an accessibility concern labelled "Type: Feature request"), 1 is a task and 21 have no type label.</p>
   <p class="notice" id="run-off">Cached results. Live runs require the Claude app.</p>
   <div class="box pad stack" id="run-card" aria-labelledby="run-h" hidden>
     <h2 id="run-h">Run the ablation</h2>
@@ -306,7 +307,8 @@ steps:
   </div>
 
   <div class="stack" id="results"></div>
-  <details><summary>Statistical limits</summary><p>Exact two-sided McNemar tests use discordant evidence judgments on paired reports only. This exploratory convenience sample has no completed human validation or multiple-comparison adjustment. Archived conditions compare one recorded model setting; model tiers are not a controlled cross-model benchmark.</p><a class="btn link" href="#/research/methods">Methods</a></details>
+  </details>
+  <details><summary>Statistical limits</summary><p>Exact two-sided McNemar tests use discordant evidence judgments on paired reports only. This exploratory convenience sample has no completed human validation or multiple-comparison adjustment. Archived conditions compare one recorded model setting; model tiers are not a controlled cross-model benchmark.</p></details>
 </section>
 
 <section class="screen" id="ablation" aria-labelledby="h-ablation" hidden>
@@ -333,7 +335,6 @@ steps:
 <section class="screen" id="label" aria-labelledby="h-label" hidden>
   <header>
     <h1 id="h-label" tabindex="-1">Label reports</h1>
-    <nav class="subnav" aria-label="Research sections" data-sub="research/labels"></nav>
 
   </header>
   <div class="grid2">
@@ -367,7 +368,6 @@ steps:
 <section class="screen" id="about" aria-labelledby="h-about" hidden>
   <header>
     <h1 id="h-about" tabindex="-1">Methods</h1>
-    <nav class="subnav" aria-label="Research sections" data-sub="research/methods"></nav>
     <p class="lede">The question: when an Android accessibility bug report includes TalkBack reproduction steps and the app version, does an AI judge differently whether a developer could start reproducing it? And do people agree with its judgments?</p>
   </header>
   <div class="box pad">
@@ -396,9 +396,9 @@ steps:
     <div class="box pad prose">
       <h2>Closest related work</h2>
       <ul>
-        <li>Aljedaani, Mkaouer, Ludi, Ouni, Jenhani. <a href="https://smilevo.github.io/access/" rel="noopener">On the Identification of Accessibility Bug Reports in Open Source Systems</a>. W4A 2022. Finding which reports are about accessibility; this pilot asks what a developer can do with one.</li>
+        <li>Aljedaani, Mkaouer, Ludi, Ouni, Jenhani. <a href="https://doi.org/10.1145/3493612.3520471" rel="noopener">On the Identification of Accessibility Bug Reports in Open Source Systems</a>. W4A 2022. Finding which reports are about accessibility; this pilot asks what a developer can do with one.</li>
         <li>Johnson, Mahmud, Wendland, Moran, Rubin, Fazzini. <a href="https://arxiv.org/abs/2301.01235" rel="noopener">An Empirical Investigation into the Reproduction of Bug Reports for Android Apps</a>. SANER 2022. Environment and steps are often missing or vague.</li>
-        <li>Bi, Xia, Lo, Aleti. <a href="https://xin-xia.github.io/publication/icsme211.pdf" rel="noopener">A First Look at Accessibility Issues in Popular GitHub Projects</a>. ICSME 2021.</li>
+        <li>Bi, Xia, Lo, Aleti. <a href="https://research.monash.edu/en/publications/a-first-look-at-accessibility-issues-in-popular-github-projects/" rel="noopener">A First Look at Accessibility Issues in Popular GitHub Projects</a>. ICSME 2021.</li>
         <li><a href="https://arxiv.org/abs/2506.00128" rel="noopener">Applying Large Language Models to Issue Classification</a> (2025).</li>
       </ul>
     </div>
@@ -415,7 +415,7 @@ steps:
 </section>
 </main>
 <footer class="sitefoot">
-  <p><a href="https://github.com/anirudh763/talkback-triage-pilot">Source</a> <a href="#/research/methods">Methods</a></p>
+  <p><a href="https://github.com/anirudh763/talkback-triage-pilot">Source</a></p>
 </footer>
   </div>
 </div>
@@ -528,8 +528,9 @@ steps:
   const sound = event => window.CueAudio?.cue(event);
   function canonicalPage() { return !location.hash ? ({'/':'overview','/overview':'overview','/workbench':'workbench','/reports':'reports','/settings':'settings'})[location.pathname] : null; }
   const toolPaths = {check:'check', draft:'draft', examples:'examples', ablation:'ablation'};
-  const reportPaths = {saved:'saved-reports', statistics:'statistics', labels:'research/labels', methods:'research/methods'};
-  function contextualLinks(page) { return page === 'workbench' ? [['check','Report'],['draft','Draft'],['ablation','Ablation'],['examples','Examples']] : [['saved','Saved runs'],['statistics','Statistics'],['labels','Labels'],['methods','Methods']]; }
+  const reportPaths = {results:'research', labels:'research/labels', methods:'research/methods', saved:'saved-reports'};
+  const reportTabs = [['results','Results'],['labels','Labels'],['methods','Methods'],['saved','Saved runs']];
+  function contextualLinks(page) { return page === 'workbench' ? [['check','Report'],['draft','Draft'],['ablation','Ablation'],['examples','Examples']] : reportTabs; }
 
   const ROUTES = {
     overview:{panel:"overview",title:"Overview",nav:"overview"},
@@ -549,7 +550,7 @@ steps:
   const PANELS = ["overview", "saved-reports", "settings", "check", "draft", "examples", "pilot", "label", "about", "ablation", "system", "notfound"];
   const parseHash = () => {
     const canonical = canonicalPage();
-    if (canonical) { const params = new URLSearchParams(location.search); return {path: canonical === 'workbench' ? toolPaths[params.get('tool')] || 'check' : canonical === 'reports' ? reportPaths[params.get('view')] || 'saved-reports' : canonical, params}; }
+    if (canonical) { const params = new URLSearchParams(location.search); return {path: canonical === 'workbench' ? toolPaths[params.get('tool')] || 'check' : canonical === 'reports' ? reportPaths[params.get('view')] || 'research' : canonical, params}; }
     const direct = !location.hash && ({ "/ablation": "ablation", "/statistics": "statistics", "/system": "system" })[location.pathname];
     if (direct) return { path: direct, params: new URLSearchParams(location.search) };
     const raw = location.hash.replace(/^#\/?/, "").replace(/^app(?=\/|$)/, "").replace(/^\//, ""); const q = raw.indexOf("?");
@@ -563,14 +564,11 @@ steps:
   };
   const current = () => { const p = parseHash().path; return ROUTES[p] ? p : p === "" ? "check" : null; };
 
-  // the research screens share a small section nav
-  for (const nav of $$("nav[data-sub]")) {
-    nav.append(h("ul", null, [["research", "Results"], ["research/labels", "Labels"], ["research/methods", "Methods"]].map(([p, t]) =>
-      h("li", null, h("a", { href: "#/" + p, "aria-current": nav.dataset.sub === p ? "page" : null }, t)))));
-  }
-
   let firstRoute = true;
   function route() {
+    if (/^#\/(?:login|signup)(?:[/?]|$)/.test(location.hash)) {
+      history.replaceState(null, '', location.pathname + '#/app');
+    }
     if(!location.hash&&location.pathname==='/'&&['report','text','source'].some(key=>new URLSearchParams(location.search).has(key)))history.replaceState(null,'','/workbench'+location.search);
     let { path, params } = parseHash();
     // Import old text links once; never retain payloads in the current address, including mixed/auth routes.
@@ -607,8 +605,24 @@ steps:
     $('#sample-scenario').open=!canonical;const options=$('#report-options');if(options)options.open=!canonical;arrangeReportOptions();
     document.body.classList.toggle('canonical-shell', !!canonical || !location.hash && ['/ablation','/statistics','/system'].includes(location.pathname));
     for (const link of $$('[data-canonical]')) { if (document.body.classList.contains('canonical-shell') && link.dataset.canonical === (canonical || (path === 'system' ? 'settings' : path === 'statistics' ? 'reports' : 'workbench'))) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current'); }
-    const tabs = $('#context-tabs'); if (tabs) tabs.remove();
-    if (canonical === 'workbench' || canonical === 'reports') { const nav=h('nav',{id:'context-tabs','aria-label':canonical === 'workbench' ? 'Report tools' : 'Report views',class:'context-tabs'},contextualLinks(canonical).map(([key,label])=>h('a',{href:'/'+canonical+'?'+(canonical==='workbench'?'tool':'view')+'='+key,'aria-current':path===(canonical==='workbench'?toolPaths[key]:reportPaths[key])?'page':null},label))); $('#'+panel+' header').after(nav); }
+    const tabs = $('#context-tabs');
+    if (tabs) tabs.remove();
+    const reportView = path === 'statistics' ? 'research' : path;
+    const showReportTabs = Object.values(reportPaths).includes(reportView);
+    if (canonical === 'workbench' || showReportTabs) {
+      const workbench = canonical === 'workbench';
+      const links = workbench ? contextualLinks(canonical) : reportTabs;
+      const nav = h('nav', {id:'context-tabs', 'aria-label':workbench ? 'Report tools' : 'Report views', class:'context-tabs'}, links.map(([key,label]) => {
+        const destination = workbench ? toolPaths[key] : reportPaths[key];
+        const href = workbench ? '/workbench?tool=' + key
+          : canonical === 'reports' || path === 'statistics' ? '/reports?view=' + key : hashFor(destination);
+        return h('a', {href, 'aria-current':reportView === destination ? 'page' : null}, label);
+      }));
+      const header = $('#' + panel + ' header');
+      if (showReportTabs) header.querySelector('h1').after(nav);
+      else header.after(nav);
+    }
+    $('#browser-saved-empty').hidden = isServer();
     const activeHeading = $('#'+panel+' h1'); if (activeHeading) activeHeading.textContent = title;
     $('#canonical-tools').hidden = canonical !== 'workbench';
     if (canonical === 'workbench') $('#'+panel+' header').after($('#canonical-tools'));
@@ -626,7 +640,7 @@ steps:
     if (!firstRoute) { const hd = $("#" + panel + " h1"); if (hd) hd.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     firstRoute = false;
   }
-  document.addEventListener('click', event => { const link=event.target.closest('a[href]'); if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; const url=new URL(link.href,location.href);if(url.origin===location.origin&&canonicalPage()&&url.hash.startsWith('#/')){const [path,query]=url.hash.slice(2).split('?'),tools={check:'check',draft:'draft',examples:'examples',ablation:'ablation'},views={research:'statistics','research/labels':'labels','research/methods':'methods'};if(tools[path]||views[path]){const params=new URLSearchParams(query||'');for(const key of ['text','token','api_key','password','secret','authorization'])params.delete(key);params.set(tools[path]?'tool':'view',tools[path]||views[path]);url.pathname=tools[path]?'/workbench':'/reports';url.search=params;url.hash='';}} if (url.origin!==location.origin || url.hash || !['/','/overview','/workbench','/reports','/settings'].includes(url.pathname)) return; event.preventDefault(); history.pushState(null,'',url.pathname+url.search); route(); });
+  document.addEventListener('click', event => { const link=event.target.closest('a[href]'); if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; const url=new URL(link.href,location.href);if(url.origin===location.origin&&canonicalPage()&&url.hash.startsWith('#/')){const [path,query]=url.hash.slice(2).split('?'),tools={check:'check',draft:'draft',examples:'examples',ablation:'ablation'},views={research:'results','research/labels':'labels','research/methods':'methods'};if(tools[path]||views[path]){const params=new URLSearchParams(query||'');for(const key of ['text','token','api_key','password','secret','authorization'])params.delete(key);params.set(tools[path]?'tool':'view',tools[path]||views[path]);url.pathname=tools[path]?'/workbench':'/reports';url.search=params;url.hash='';}} if (url.origin!==location.origin || url.hash || !['/','/overview','/workbench','/reports','/settings'].includes(url.pathname)) return; event.preventDefault(); history.pushState(null,'',url.pathname+url.search); route(); });
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
   // "Skip to content" must not change the route: it moves focus to the current screen's H1
@@ -1442,6 +1456,14 @@ steps:
   const RUNS = {};
   // runs saved into the page itself, so the file works on its own and for people who can't read the page's store
   const ARCHIVE = (() => { try { return JSON.parse($("#archive").textContent) || {}; } catch (e) { return {}; } })();
+  const studyRun = ARCHIVE.rmw9sfcx9;
+  if (studyRun) {
+    const paired = T.summarize(eligible, studyRun.items, studyRun.meta.conds).paired.no_steps;
+    if (paired?.n) $("#report-summary").textContent = paired.toNeeds + " of " + paired.n +
+      " paired reports shifted to “needs more evidence” after removing TalkBack steps. " +
+      paired.toActionable + " shifted the other way (p = " + paired.p.toFixed(4) +
+      "). Single archived run. No human labels.";
+  }
   for (const id in ARCHIVE) RUNS[id] = { meta: ARCHIVE[id].meta, items: ARCHIVE[id].items, archived: true };
   let currentRun = null;
   let running = false, runCtl = null;
@@ -2163,7 +2185,7 @@ steps:
   }
   $('#cue-record-kind').onchange=()=>{$('#cue-record-kind').value==='evaluation'?prepareEvaluation():publishCurrent();};
   $('#import-browser-draft').onclick=()=>{try{let raw;for(const key of ['cuereport_guest_draft_v1','cuereport_guest_report_v1']){raw=sessionStorage.getItem(key)||localStorage.getItem(key);if(raw)break;}if(!raw)throw Error('No previous browser draft found. Local profile and encrypted backups remain available below.');const value=JSON.parse(raw);if(!confirm('Import this browser draft into the current server workspace editor? Existing copies are retained.'))return;window.ProductSurface.restore({version:1,title:value.title,body:value.body});setStatus('#browser-import-status','Imported into this editor. Choose Save current run to upload. Original copy retained.');}catch(error){setStatus('#browser-import-status',error.message);}};
-  window.WorkspaceStore?.register({readCurrent:savedCurrent,readArtifacts(){return $('#cue-record-kind').value==='evaluation'&&savedCurrent()&&evaluationExport?[{name:'evaluation-results.csv',blob:new Blob([evaluationExport.csv],{type:'text/csv;charset=utf-8'})}]:[];},onLogout(){window.ProductSurface.reset({server:true});},restore(saved,files,isCurrent){if(!isCurrent())return;if(saved.payload?.schema!=='cuereport/1')throw Error('Unsupported saved evidence. Export it for review.');if(saved.kind==='evaluation'){const evidence=saved.payload.evaluation;if(!evidence||!Array.isArray(evidence.summary?.rows))throw Error('Invalid evaluation summary. Download it for review.');const box=$('#restored-evaluation');box.replaceChildren(h('h2',null,'Saved evaluation summary'),h('p',null,evidence.scope),h('p',null,'Source run: '+evidence.id+' · App '+saved.payload.versions?.app),...evidence.summary.rows.slice(0,4).map(row=>h('p',null,(T.CONDITIONS[row.cond]?.label||row.cond)+': '+row.n+' schema-validated answers')));box.hidden=false;history.pushState(null,'','/reports');route();return;}window.ProductSurface.restore({version:1,...saved.payload.report});if(!isCurrent())return;if(saved.payload.labels&&typeof saved.payload.labels==='object')localLabels=saved.payload.labels;renderResults();renderLabelView();publishCurrent();}});
+  window.WorkspaceStore?.register({readCurrent:savedCurrent,readArtifacts(){return $('#cue-record-kind').value==='evaluation'&&savedCurrent()&&evaluationExport?[{name:'evaluation-results.csv',blob:new Blob([evaluationExport.csv],{type:'text/csv;charset=utf-8'})}]:[];},onLogout(){window.ProductSurface.reset({server:true});},restore(saved,files,isCurrent){if(!isCurrent())return;if(saved.payload?.schema!=='cuereport/1')throw Error('Unsupported saved evidence. Export it for review.');if(saved.kind==='evaluation'){const evidence=saved.payload.evaluation;if(!evidence||!Array.isArray(evidence.summary?.rows))throw Error('Invalid evaluation summary. Download it for review.');const box=$('#restored-evaluation');box.replaceChildren(h('h2',null,'Saved evaluation summary'),h('p',null,evidence.scope),h('p',null,'Source run: '+evidence.id+' · App '+saved.payload.versions?.app),...evidence.summary.rows.slice(0,4).map(row=>h('p',null,(T.CONDITIONS[row.cond]?.label||row.cond)+': '+row.n+' schema-validated answers')));box.hidden=false;$('#h-saved-reports').focus();return;}window.ProductSurface.restore({version:1,...saved.payload.report});if(!isCurrent())return;if(saved.payload.labels&&typeof saved.payload.labels==='object')localLabels=saved.payload.labels;renderResults();renderLabelView();publishCurrent();}});
   let previousPrincipal=null;
   window.WorkspaceStore?.subscribe(state=>{const principal=state.session?.principal_id;if(!principal)previousPrincipal=null;if(principal&&principal!==previousPrincipal){previousPrincipal=principal;const saved=session.get();if(saved&&!currentReport().body){window.ProductSurface.restore({version:1,...saved},{navigate:false});if(parseHash().path==='ablation')renderAblation(parseHash().params);}}});
   updateCallCount();

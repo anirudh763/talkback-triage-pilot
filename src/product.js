@@ -15,13 +15,13 @@
         <a href="#/app/examples"><strong>Examples</strong><span>Inspect public Android reports.</span></a>
         <a href="#/app/research/methods"><strong>Research & methods</strong><span>Understand the rules and exploratory study.</span></a>
       </div></details></nav>
-      <div class="product-actions"><a href="#/login">Log in</a><a class="btn" href="#/signup">Create account</a><a class="btn primary" href="#/app">Launch Workspace</a><span id="header-profile" hidden></span><button type="button" data-logout id="header-logout" hidden>Log out</button><button class="btn theme-toggle" type="button" aria-pressed="false">Dark theme</button></div>
+      <div class="product-actions"><a class="btn primary" href="#/app">Launch Workspace</a><span id="header-profile" hidden></span><button type="button" data-logout id="header-logout" hidden>Log out</button><button class="btn theme-toggle" type="button" aria-pressed="false">Dark theme</button></div>
     </header>
     <main id="product-main" tabindex="-1">
       <section data-product-page="home" class="product-hero">
         <div><p class="product-kicker">Android accessibility reports</p><h1 tabindex="-1">Keep the evidence.<br>Complete the report.</h1><p class="product-lead">Check the details in a TalkBack report, fill the gaps and prepare a portable draft for the maintainer.</p>
-          <div class="product-actions"><button type="button" class="btn primary" data-demo>Try Live Demo</button><a class="btn" href="#/signup">Create free account</a></div>
-          <p>All tools are free. Profiles are optional.</p><a href="#/app/research/methods">Checks, coverage & research limits</a>
+          <div class="product-actions"><button type="button" class="btn primary" data-demo>Try Live Demo</button></div>
+          <a href="#/app/research/methods">Checks, coverage & research limits</a>
         </div>
         <section class="hero-task" aria-labelledby="hero-task-title"><h2 id="hero-task-title">Check a report</h2><label for="hero-input">Report excerpt</label><textarea id="hero-input" maxlength="4000" rows="5">With TalkBack enabled, swipe to Save. It announces “Button”. Expected: “Save, button”. Actual: “Button”.</textarea><div class="product-actions"><button id="hero-run" class="btn primary" type="button">Check details</button><button id="hero-continue" class="btn" type="button">Continue in workspace</button></div><div id="hero-output" role="status"></div></section>
         <div class="product-showcase" aria-label="Product preview">
@@ -31,16 +31,6 @@
           <div class="product-preview" data-slide="3" hidden><p class="product-kicker">Maintainer handoff</p><h2>A draft you can take with you.</h2><div class="preview-tags"><span>Markdown</span><span>Clipboard</span><span>GitHub draft</span></div><p>Review the output and submit it yourself. No issue is posted automatically.</p><p>Save drafts explicitly to an optional local profile.</p></div>
           <div class="product-showcase-controls" aria-label="Preview controls"><button type="button" data-slide-select="0" aria-pressed="true">Report</button><button type="button" data-slide-select="1" aria-pressed="false">Checks</button><button type="button" data-slide-select="2" aria-pressed="false">Repair</button><button type="button" data-slide-select="3" aria-pressed="false">Handoff</button><button type="button" id="preview-pause">Pause previews</button></div>
         </div>
-      </section>
-      <section data-product-page="auth" class="product-auth" hidden>
-        <form id="profile-form"><h1 id="profile-heading" tabindex="-1">Log in</h1><p>Saved on this browser.</p>
-          <label for="profile-name">Profile name</label><input id="profile-name" name="username" autocomplete="username" required minlength="3" maxlength="40">
-          <label for="profile-password">Password</label><div class="password-field"><input id="profile-password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="256"><button type="button" id="password-toggle" aria-pressed="false">Show password</button></div>
-          <p class="small">12–256 characters. Password managers and paste are supported.</p>
-          <p id="pending-guest-note" hidden>Only the current report will be imported. After login, choose a name and Save to confirm.</p><p id="profile-error" role="alert"></p><button type="submit" class="btn primary" id="profile-submit">Log in</button>
-          <button type="button" class="btn" data-demo>Continue with Demo</button><a id="profile-switch" href="#/signup">Create a local profile</a>
-        </form>
-        <aside><h2>Your drafts, on this browser.</h2><p>Save up to ten named report drafts. Every public tool is also available to guests.</p><p>Passwords are hashed; saved work is not encrypted. These profiles do not provide cloud sync, verified identity or password recovery.</p><p>Other apps on this GitHub Pages origin share browser storage. Use a separate browser profile for device-level separation.</p></aside>
       </section>
       <section data-product-page="saved" class="product-saved" hidden><h1 tabindex="-1">Saved work</h1><p id="profile-identity"></p><p>Saved on this browser. Restored drafts remain editable.</p><ul id="saved-work-list"></ul><p id="saved-work-status" role="status"></p><button type="button" class="btn" id="delete-all-work">Delete all saved work</button><a class="btn" href="#/app">Open workspace</a><button type="button" class="btn" data-logout>Log out</button></section>
     </main>`;
@@ -58,7 +48,7 @@
   navigation.addEventListener('keydown', (event) => { if (event.key === 'Escape' && compactNavigation.matches) { navigation.open = false; navigationSummary.focus(); event.preventDefault(); } });
 
   const bar = document.createElement('nav'); bar.className = 'profile-tools'; bar.setAttribute('aria-label', 'Local profile');
-  bar.innerHTML = '<a href="#/">Home</a><a id="workspace-profile" href="#/login">Local profile</a><button type="button" id="save-work" class="btn">Save work</button><a href="#/saved">Saved work</a><button type="button" class="btn" data-logout hidden>Log out</button>';
+  bar.innerHTML = '<a href="#/">Home</a><a id="workspace-profile" href="#/profile" hidden>Local profile</a><button type="button" id="save-work" class="btn" hidden>Save work</button><a href="#/saved">Saved work</a><button type="button" class="btn" data-logout hidden>Log out</button>';
   const localArea = document.createElement('section'); localArea.className = 'local-work-area'; localArea.setAttribute('aria-label','Local work tools');
   const localWork = document.createElement('details'); localWork.className = 'local-work';
   const localSummary = document.createElement('summary'); localSummary.textContent = 'Local work';
@@ -67,8 +57,7 @@
   const saveDialog = document.createElement('dialog'); saveDialog.className = 'product-save-dialog';
   saveDialog.innerHTML = '<form id="save-work-form"><h2>Save work</h2><label for="save-work-name">Name</label><input id="save-work-name" maxlength="80" required><p>Saved on this browser, without encryption.</p><p id="save-work-error" role="alert"></p><button class="btn primary" type="submit">Save</button><button class="btn" id="save-work-close" type="button">Cancel</button></form>';
   document.body.append(saveDialog);
-  let pendingGuest = null;
-  let adapter = null, authPending = false, page = '', currentSlide = 0, userPaused = false, hovered = false, focused = false;
+  let adapter = null, page = '', currentSlide = 0, userPaused = false, hovered = false, focused = false;
   try { userPaused = localStorage.getItem('cuereport_preview_paused_v1') === 'true'; } catch { /* Preview controls still work without storage. */ }
   const rememberPause = () => { try { localStorage.setItem('cuereport_preview_paused_v1', String(userPaused)); } catch { /* Current-page choice remains active. */ } };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -104,25 +93,11 @@
   document.addEventListener('click', (e) => { if (!menus.some((d) => d.contains(e.target))) closeMenus(); });
   function logout() { profiles.logout(); history.replaceState(null, '', location.pathname + '#/'); window.dispatchEvent(new HashChangeEvent('hashchange')); }
   document.querySelectorAll('[data-logout]').forEach((b) => { b.onclick = logout; });
-  surface.querySelectorAll('[data-demo]').forEach((b) => { b.onclick = () => { if (pendingGuest && !profiles.current()) { const value=pendingGuest.value; pendingGuest=null; adapter?.restore(value); } else go('#/app'); }; });
-  $('password-toggle').onclick = () => { const show = $('profile-password').type === 'password'; $('profile-password').type = show ? 'text' : 'password'; $('password-toggle').textContent = show ? 'Hide password' : 'Show password'; $('password-toggle').setAttribute('aria-pressed', String(show)); };
-  $('profile-form').onsubmit = async (e) => {
-    e.preventDefault(); if (authPending) return;
-    authPending = true; $('profile-submit').disabled = true; $('profile-error').textContent = 'Checking local profile…';
-    const requestPage = page;
-    const requestedReturn = new URLSearchParams(location.hash.split('?')[1] || '').get('return');
-    const returnPath = ['/app', '/app/check', '/app/draft', '/app/examples', '/app/research', '/app/research/labels', '/app/research/methods'].includes(requestedReturn) ? '#' + requestedReturn : '#/app';
-    try {
-      await (rawPath() === 'signup' ? profiles.signup($('profile-name').value, $('profile-password').value) : profiles.login($('profile-name').value, $('profile-password').value));
-      $('profile-password').value = ''; $('profile-error').textContent = '';
-      if (page === requestPage && profiles.current()) { if (pendingGuest) { const value=pendingGuest.value; pendingGuest=null; adapter.restore(value); openSave(); } else go(returnPath); }
-    } catch (error) { if (page === requestPage) $('profile-error').textContent = error.message; }
-    finally { authPending = false; $('profile-submit').disabled = false; }
-  };
+  surface.querySelectorAll('[data-demo]').forEach((button) => { button.onclick = () => go('#/app'); });
   function renderSaved() {
     const user = profiles.current(); $('profile-identity').textContent = user ? user.name : 'No local profile is unlocked.';
     $('saved-work-list').replaceChildren(); $('delete-all-work').disabled = !user;
-    if (!user) { $('saved-work-status').textContent = 'Log in to restore saved work. Guest tools remain available.'; return; }
+    if (!user) { $('saved-work-status').textContent = 'No saved work is open in this browser.'; return; }
     try {
       const records = profiles.list(); $('saved-work-status').textContent = records.length ? `${records.length} of 10 entries.` : 'No saved work.';
       for (const record of records) {
@@ -138,7 +113,7 @@
   $('saved-work-status').tabIndex = -1;
   $('delete-all-work').onclick = async () => { if (!confirm('Delete all saved work for this local profile? This cannot be undone.')) return; try { await profiles.clear(); renderSaved(); } catch (error) { $('saved-work-status').textContent = error.message; } };
   function openSave() { $('save-work-error').textContent = ''; $('save-work-name').value = ''; saveDialog.showModal(); $('save-work-name').focus(); }
-  $('save-work').onclick = () => { if (!profiles.current()) { try { pendingGuest = { value: adapter.capture() }; go('#/login'); } catch(error) { alert(error.message); } return; } openSave(); };
+  $('save-work').onclick = () => { if (profiles.current()) openSave(); };
   $('save-work-close').onclick = () => saveDialog.close();
   saveDialog.addEventListener('close', () => { if (!shell.hidden) $('save-work').focus(); });
   $('save-work-form').onsubmit = async (e) => { e.preventDefault(); const button = e.target.querySelector('[type=submit]'); button.disabled = true; try { await profiles.save($('save-work-name').value, adapter.capture()); saveDialog.close(); go('#/saved'); } catch (error) { if (saveDialog.open) $('save-work-error').textContent = error.message; } finally { button.disabled = false; } };
@@ -149,10 +124,9 @@
     const changedIdentity = lastIdentity?.id !== identity?.id;
     const loggedOut = lastIdentity && !identity; lastIdentity = identity;
     if (changedIdentity || !identity) adapter?.reset(); $('hero-input').value=initialHero; $('hero-output').replaceChildren(); if (saveDialog.open) saveDialog.close();
-    $('workspace-profile').textContent = identity ? identity.name : 'Local profile'; $('workspace-profile').href = identity ? '#/profile' : '#/login';
+    $('workspace-profile').textContent = identity ? identity.name : 'Local profile'; $('workspace-profile').hidden = !identity; $('save-work').hidden = !identity;
     bar.querySelector('[data-logout]').hidden = true;
     $('header-logout').hidden = !identity; $('header-profile').hidden = !identity; $('header-profile').textContent = identity?.name || '';
-    if (loggedOut) { pendingGuest=null; $('hero-output').replaceChildren(); }
     if (loggedOut) { history.replaceState(null, '', location.pathname + '#/'); window.dispatchEvent(new HashChangeEvent('hashchange')); }
     else if (!identity && page === 'saved') renderSaved();
   });
@@ -164,7 +138,7 @@
     finally {if(generation===heroGeneration)button.disabled=false;}
   };
   $('hero-continue').onclick=()=>{try{adapter.heroContinue($('hero-input').value);}catch(error){$('hero-output').textContent=error.message;}};
-  addEventListener('cuereport-private-reset',event=>{if(event.detail?.server)pendingGuest=null;heroGeneration++;profiles.cancel();$('profile-password').value='';$('profile-error').textContent='';$('hero-output').replaceChildren();$('hero-input').value=initialHero;if(saveDialog.open)saveDialog.close();});
+  addEventListener('cuereport-private-reset',()=>{heroGeneration++;profiles.cancel();$('hero-output').replaceChildren();$('hero-input').value=initialHero;if(saveDialog.open)saveDialog.close();});
   let routeInitialized = false;
   window.ProductSurface = {
     profiles,
@@ -174,15 +148,13 @@
     route() {
       const wasInitialized = routeInitialized; routeInitialized = true;
       const legacyReport = !rawPath() && ['report', 'text'].some((key) => new URLSearchParams(location.hash.split('?')[1] || '').has(key));
-      const path = legacyReport ? 'check' : rawPath(), next = ['', 'login', 'signup', 'saved', 'profile'].includes(path) ? path === '' ? 'home' : ['saved', 'profile'].includes(path) ? 'saved' : 'auth' : '';
-      if (pendingGuest && next !== 'auth' && !profiles.current()) { const value=pendingGuest.value; pendingGuest=null; adapter?.restore(value); }
+      const path = legacyReport ? 'check' : rawPath();
+      const next = path === '' ? 'home' : ['saved', 'profile'].includes(path) ? 'saved' : '';
       const changed = page !== next || surface.dataset.route !== path;
-      if (changed) { if (compactNavigation.matches) navigation.open = false; profiles.cancel(); $('profile-password').value = ''; $('profile-password').type = 'password'; $('password-toggle').textContent = 'Show password'; $('password-toggle').setAttribute('aria-pressed', 'false'); $('profile-error').textContent = ''; closeMenus(); }
+      if (changed) { if (compactNavigation.matches) navigation.open = false; profiles.cancel(); closeMenus(); }
       page = next; surface.dataset.route = path; surface.hidden = !next; shell.hidden = !!next;
       productHeader.dataset.workspace=String(!next);productHeader.querySelector('.theme-toggle').hidden=!next;if (!next) return false;
       surface.querySelectorAll('[data-product-page]').forEach((s) => { s.hidden = s.dataset.productPage !== next; });
-      $('pending-guest-note').hidden = !pendingGuest;
-      surface.querySelector('[data-product-page=auth] [data-demo]').textContent=pendingGuest?'Return to guest work':'Continue with Demo';
       productHeader.querySelector('.theme-toggle').hidden=!next;
       if (next) {
         const safeURL = new URL(location.href); safeURL.searchParams.delete('text');
@@ -190,9 +162,8 @@
         if (split >= 0) { const query = new URLSearchParams(safeURL.hash.slice(split+1)); query.delete('text'); if (query.has('return') && !/^\/app(?:\/(?:check|draft|examples|research(?:\/(?:labels|methods))?))?$/.test(query.get('return'))) query.delete('return'); safeURL.hash = safeURL.hash.slice(0,split) + (query.size ? '?' + query : ''); }
         if (safeURL.href !== location.href) history.replaceState(null, '', safeURL);
       }
-      if (next === 'auth') { const signup = path === 'signup'; $('profile-heading').textContent = signup ? 'Create a local profile' : 'Log in'; $('profile-submit').textContent = signup ? 'Create profile' : 'Log in'; $('profile-password').autocomplete = signup ? 'new-password' : 'current-password'; $('profile-switch').href = signup ? '#/login' : '#/signup'; $('profile-switch').textContent = signup ? 'Log in to an existing profile' : 'Create a local profile'; }
       if (next === 'saved') renderSaved();
-      document.title = `${next === 'home' ? 'CueReport' : next === 'auth' ? $('profile-heading').textContent + ' – CueReport' : 'Saved work – CueReport'}`;
+      document.title = `${next === 'home' ? 'CueReport' : 'Saved work – CueReport'}`;
       if (changed && wasInitialized) { surface.querySelector(`[data-product-page="${next}"] h1`).focus({ preventScroll: true }); window.scrollTo(0, 0); }
       return true;
     },
