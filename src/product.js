@@ -147,7 +147,6 @@
     restore(value, options) { adapter?.restore(value, options); },
     route() {
       const wasInitialized = routeInitialized; routeInitialized = true;
-      if (['login', 'signup'].includes(rawPath())) history.replaceState(null, '', location.pathname + '#/app');
       const legacyReport = !rawPath() && ['report', 'text'].some((key) => new URLSearchParams(location.hash.split('?')[1] || '').has(key));
       const path = legacyReport ? 'check' : rawPath();
       const next = path === '' ? 'home' : ['saved', 'profile'].includes(path) ? 'saved' : '';

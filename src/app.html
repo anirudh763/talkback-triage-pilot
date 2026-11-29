@@ -566,6 +566,9 @@ steps:
 
   let firstRoute = true;
   function route() {
+    if (/^#\/(?:login|signup)(?:[/?]|$)/.test(location.hash)) {
+      history.replaceState(null, '', location.pathname + '#/app');
+    }
     if(!location.hash&&location.pathname==='/'&&['report','text','source'].some(key=>new URLSearchParams(location.search).has(key)))history.replaceState(null,'','/workbench'+location.search);
     let { path, params } = parseHash();
     // Import old text links once; never retain payloads in the current address, including mixed/auth routes.

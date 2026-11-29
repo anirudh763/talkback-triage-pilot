@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-yvDZlDtvFPvhDWhDBQ4EKF0JsB06yNApCUZnrI59RdY=' 'sha256-DCkU5G3bv0epQ9pbzbN+AE/N3nqHTCKIU2jftsr8VEE=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-ZH0CbaYj5kHDCVsMK1EWBsRtmOi9yq5oOaIG6oZX5qI=' 'sha256-01Xoxqs1K9Q/G/unKKs3d9z1mjGPM7MQGPE++FfpB1Q=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste an Android accessibility bug report and see which details a developer needs are missing: TalkBack steps, app version, device, expected vs. actual. Runs offline in the browser.">
 <meta name="application-name" content="CueReport">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2327,7 +2327,6 @@ steps:
     restore(value, options) { adapter?.restore(value, options); },
     route() {
       const wasInitialized = routeInitialized; routeInitialized = true;
-      if (['login', 'signup'].includes(rawPath())) history.replaceState(null, '', location.pathname + '#/app');
       const legacyReport = !rawPath() && ['report', 'text'].some((key) => new URLSearchParams(location.hash.split('?')[1] || '').has(key));
       const path = legacyReport ? 'check' : rawPath();
       const next = path === '' ? 'home' : ['saved', 'profile'].includes(path) ? 'saved' : '';
@@ -2751,6 +2750,9 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
 
   let firstRoute = true;
   function route() {
+    if (/^#\/(?:login|signup)(?:[/?]|$)/.test(location.hash)) {
+      history.replaceState(null, '', location.pathname + '#/app');
+    }
     if(!location.hash&&location.pathname==='/'&&['report','text','source'].some(key=>new URLSearchParams(location.search).has(key)))history.replaceState(null,'','/workbench'+location.search);
     let { path, params } = parseHash();
     // Import old text links once; never retain payloads in the current address, including mixed/auth routes.
