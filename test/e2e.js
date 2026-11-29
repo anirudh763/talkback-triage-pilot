@@ -31,6 +31,10 @@ window.claude={use:async(n)=>{
  return null}};}
 </script>`;
 const go = async (page, hash) => { await page.evaluate((x) => { location.hash = x; }, hash); await page.waitForTimeout(80); };
+const openArchivedDetails = async (page) => {
+  const summary = page.locator('#archived-details:not([open]) > summary');
+  if (await summary.isVisible()) await summary.press('Enter');
+};
 const wrap = (mode) => built.replace('<head>', '<head>' + mock(mode));
 const server = http.createServer((req, res) => {
   // the page's own files (fonts, icons, manifest, service worker), served as GitHub Pages would
@@ -73,6 +77,7 @@ const server = http.createServer((req, res) => {
     console.log('[owner] compare:', await page.textContent('#triage-status'), '| struck lines:', await page.locator('.report .gone').count(), '| confidence shown:', await page.locator('text=Confidence').count());
     await page.screenshot({ path: path.join(__dirname, 'shot-check.png'), fullPage: true });
     await go(page, '#/research');
+    await openArchivedDetails(page);
     await page.locator('#cond-opts input[value=no_steps]').check(); await page.locator('#cond-opts input[value=no_version]').check();
     console.log('[owner] planned:', await page.textContent('#run-calls'));
     await page.evaluate(()=>{window.__cueEvents=[];const original=CueAudio.cue;CueAudio.cue=e=>{__cueEvents.push(e);return original(e);};});
@@ -217,6 +222,7 @@ const server = http.createServer((req, res) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage(); watch(page, mode);
     await page.goto(base + mode + '#pilot'); await page.waitForTimeout(300);
+    await openArchivedDetails(page);
     await page.click('#btn-run');
     await page.waitForFunction(() => /Finished|stopped|calls finished/i.test(document.querySelector('#run-status').textContent), null, { timeout: 60000 });
     const st = await page.textContent('#run-status'), prog = await page.textContent('#run-progress');
@@ -246,7 +252,7 @@ const server = http.createServer((req, res) => {
     const st = await page.textContent('#triage-status');
     console.log('[apifail] triage:', st);
     if (!/Too many Claude calls/.test(st)) errors.push('apifail: API failure not explained: ' + st);
-    await go(page, '#/research'); await page.click('#btn-run');
+    await go(page, '#/research'); await openArchivedDetails(page); await page.click('#btn-run');
     await page.waitForFunction(() => document.querySelector('#run-status').classList.contains('err'), null, { timeout: 30000 });
     const rs = await page.textContent('#run-status');
     console.log('[apifail] run:', rs, '| resume visible:', await page.isVisible('#btn-resume'));
@@ -290,9 +296,9 @@ const server = http.createServer((req, res) => {
     await page.evaluate(()=>PortableWorkspace.review({schema:1,profileName:'Private backup owner',entries:[{name:'Private backup',value:{version:1,title:'Private title',body:'Private body'}}]}));
     await page.fill('#backup-passphrase','private disposable passphrase');await page.fill('#restore-password','private restore password');await page.evaluate(()=>ProductSurface.reset());
     if(await page.inputValue('#backup-passphrase')||await page.inputValue('#restore-password')||(await page.textContent('#backup-preview')).trim()||!(await page.isDisabled('#backup-commit')))errors.push('auxiliary-reset: decrypted backup/passphrases survived');
-    await page.evaluate(()=>{document.querySelector('.local-work').open=true;});await page.getByRole('button',{name:'Cloud sync',exact:true}).click();await page.fill('#cloud-email','private@example.test');await page.fill('#cloud-password','private cloud password');await page.evaluate(()=>{document.querySelector('#cloud-preview').textContent='Private remote preview';ProductSurface.reset();});
-    if(await page.inputValue('#cloud-email')||await page.inputValue('#cloud-password')||(await page.textContent('#cloud-preview')).trim())errors.push('auxiliary-reset: cloud credentials/preview survived');
-    console.log('[auxiliary-reset] share callbacks, backup plaintext/passphrases and cloud UI clear; original files retained');await ctx.close();
+    await page.locator('.local-work:not([open]) > summary').press('Enter');
+    if (await page.getByRole('button', { name: 'Cloud sync', exact: true }).count() || await page.locator('#cloud-email, #cloud-password').count()) errors.push('legacy workspace: public tools still expose cloud sign-in');
+    console.log('[auxiliary-reset] share callbacks and backup plaintext/passphrases clear; original files retained');await ctx.close();
   }
   for(const route of ['ablation','research/labels']){
     const ctx=await browser.newContext(),page=await ctx.newPage();watch(page,'copy-reset-'+route);
@@ -306,6 +312,7 @@ const server = http.createServer((req, res) => {
     const ctx=await browser.newContext(),page=await ctx.newPage();watch(page,'stale-batch');
     await page.goto(base+'owner#/research');await page.waitForTimeout(200);
     await page.evaluate(()=>{window.__delay=450;});
+    await openArchivedDetails(page);
     await page.click('#btn-run');await page.waitForFunction(()=>window.__calls>0);
     const run=await page.inputValue('#run-pick');
     await page.evaluate(()=>ProductSurface.profiles.logout());await page.waitForTimeout(700);

@@ -30,6 +30,7 @@ const server = http.createServer((req, res) => {
 
 const ROUTE = { check: "#/check", pilot: "#/research", label: "#/research/labels", about: "#/research/methods" };
 const goView = async (page, v) => { await page.evaluate((x) => { location.hash = x; }, ROUTE[v]); await page.waitForTimeout(80); };
+const openArchivedDetails = (page) => page.locator("#archived-details > summary").press("Enter");
 let failures = 0;
 let browser = null;
 const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); if (!cond) failures++; };
@@ -116,6 +117,7 @@ const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); i
     ok((await page.locator("#ai-card").isHidden()), "AI study tool is hidden when no AI is available");
     ok(/private drafts locally/.test(await page.textContent("#link-hint")), "the page explains that private drafts use local export");
     await goView(page, "pilot");
+    await openArchivedDetails(page);
     ok((await page.locator("#run-card").isHidden()) && (await page.locator("#run-off").isVisible()), "the pilot's run controls are hidden outside the Claude app, with a note instead");
     await ctx.close();
   }
@@ -203,6 +205,7 @@ const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); i
   for (const scheme of ["light", "dark"]) {
     const { ctx, page } = await open({ colorScheme: scheme }, "", scheme === "dark");
     await goView(page, "pilot");
+    await openArchivedDetails(page);
     await page.waitForSelector('[aria-label="Every report in this run"] tbody tr');
     // Each tag's state comes from its screen-reader text; its look is everything except colour.
     const tags = await page.$$eval('[aria-label="Every report in this run"] tbody td:nth-child(2) span[title]', (els) => els.map((e) => {
@@ -271,7 +274,8 @@ const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); i
       await s1.ctx.close();
     }
     const { ctx, page } = await open({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2, colorScheme: "light" }, "#/research");
-    await page.waitForTimeout(200);
+    await openArchivedDetails(page);
+    await page.locator("#results table").first().waitFor();
     await page.evaluate(() => { const r = document.querySelector("#results"); window.scrollTo(0, r.getBoundingClientRect().top + window.scrollY - 16); });
     await page.screenshot({ path: path.join(dir, "study-results.png") });
     await goView(page, "check"); await page.locator("#btn-review").click(); await page.waitForTimeout(150);

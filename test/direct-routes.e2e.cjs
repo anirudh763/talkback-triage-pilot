@@ -35,6 +35,11 @@ const server = http.createServer((req, res) => {
         await page.reload(); await assert.equal(await heading.textContent(), titles[i]);
         assert.match(await page.title(), new RegExp(titles[i]));
         assert.equal(await page.locator('#rail a[aria-current=page]').count(), 1);
+        if (routes[i] === '/statistics') {
+          const tabs = page.getByRole('navigation', { name: 'Report views', exact: true });
+          assert.equal(await tabs.count(), 1);
+          assert.equal(await tabs.locator('a[aria-current=page]').innerText(), 'Results');
+        }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, routes[i] + ' overflow at ' + width);
         await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8'));
         const violations = await page.evaluate(async () => (await axe.run(document)).violations.map(v=>v.id));

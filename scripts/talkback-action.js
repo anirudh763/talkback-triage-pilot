@@ -23,7 +23,7 @@ const output = {
   number: issue.number,
   checked: !!analysis,
   missing,
-  composer: publicSource && withinCheckerLimit ? "https://anirudh763.github.io/talkback-triage-pilot/#/check?source=" + encodeURIComponent(publicSource) : "",
+  composer: publicSource && withinCheckerLimit ? "https://talkback-triage-pilot.vercel.app/#/check?source=" + encodeURIComponent(publicSource) : "",
 };
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT,
   "number=" + output.number + "\nchecked=" + output.checked + "\nmissing=" + output.missing.join(",") + "\ncomposer=" + output.composer + "\n");

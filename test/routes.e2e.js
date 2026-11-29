@@ -23,7 +23,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".t
   ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".txt": "text/plain" };
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split("?")[0]);
-  const file = path.normalize(path.join(DOCS, url === "/" ? "index.html" : url));
+  const file = path.normalize(path.join(DOCS, url === "/" || url === "/reports" ? "index.html" : url));
   if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
   fs.createReadStream(file).pipe(res);
@@ -39,6 +39,21 @@ const SCREENS = [
   ["#/research/methods", "Methods", "Methods", "Research"],
 ];
 const APP = "CueReport";
+const REPORT_VIEWS = [
+  ["results", "Results", "pilot"],
+  ["labels", "Labels", "label"],
+  ["methods", "Methods", "about"],
+  ["saved", "Saved runs", "saved-reports"],
+];
+const reportNav = (page) => page.getByRole("navigation", { name: "Report views", exact: true });
+const reportLink = (page, name) => reportNav(page).getByRole("link", { name, exact: true });
+const axeViolations = async (page) => {
+  await page.evaluate(AXE);
+  return page.evaluate(async () => {
+    const result = await window.axe.run(document, { resultTypes: ["violations"] });
+    return result.violations.map((violation) => violation.id + " (" + violation.nodes.length + "): " + violation.nodes.slice(0, 3).map((node) => node.target.join(" ")).join(", "));
+  });
+};
 
 let failures = 0;
 let browser = null;
@@ -59,7 +74,7 @@ const overflow = (page) => page.evaluate(() => document.scrollingElement.scrollW
     page.setDefaultTimeout(4000); // a missing control fails fast instead of waiting 30 s
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
     page.on("console", (m) => { if (m.type() === "error" && !(expectedGithubFailure && /Failed to load resource: the server responded with a status of (403|404|429)/.test(m.text()))) errors.push("console: " + m.text()); });
-    await page.goto(base + (hash || "#/check"));
+    await page.goto(new URL(hash || "#/check", base).href);
     await page.waitForSelector("#checklist li", { state: "attached" });
     await page.waitForTimeout(60);
     return { ctx, page };
@@ -116,8 +131,8 @@ const overflow = (page) => page.evaluate(() => document.scrollingElement.scrollW
     "#/draft": ["#/check", (p) => p.locator("#rail").getByRole("link", { name: "Draft", exact: true }).click()],
     "#/examples": ["#/draft", (p) => p.locator("#rail").getByRole("link", { name: "Examples" }).click()],
     "#/research": ["#/check", (p) => p.locator("#rail").getByRole("link", { name: "Research" }).click()],
-    "#/research/labels": ["#/research", (p) => p.locator("#pilot nav.subnav").getByRole("link", { name: "Labels" }).click()],
-    "#/research/methods": ["#/research/labels", (p) => p.locator("#label nav.subnav").getByRole("link", { name: "Methods" }).click()],
+    "#/research/labels": ["#/research", (p) => reportLink(p, "Labels").click()],
+    "#/research/methods": ["#/research/labels", (p) => reportLink(p, "Methods").click()],
     "#/no-such-screen": ["#/examples", (p) => p.evaluate(() => { location.hash = "#/no-such-screen"; })],
   };
   await guard("H1 focus on every route", async () => {
@@ -329,17 +344,94 @@ const overflow = (page) => page.evaluate(() => document.scrollingElement.scrollW
     const { ctx, page } = await open({ viewport: { width, height: 900 } }, "#/check", theme === "dark");
     for (const [hash] of SCREENS.concat([["#/no-such-screen"]])) {
       await goHash(page, hash);
-      await page.evaluate(AXE);
-      const res = await page.evaluate(async () => {
-        const r = await window.axe.run(document, { resultTypes: ["violations"] });
-        return r.violations.map((x) => x.id + " (" + x.nodes.length + "): " + x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", "));
-      });
+      const res = await axeViolations(page);
       axeCounts[width + "/" + theme + "/" + hash] = res.length;
       ok(res.length === 0, "axe " + width + "px " + theme + " " + hash + ": " + res.length + " violations" + (res.length ? "\n         " + res.join("\n         ") : ""));
     }
     if (theme === "dark") ok(await page.evaluate(() => document.documentElement.getAttribute("data-theme") === "dark"), width + "px: the dark run really used the dark theme");
     await ctx.close();
   }); }
+
+  console.log("Canonical Reports views, study evidence and keyboard navigation");
+  await guard("Reports keyboard and evidence", async () => {
+    const { ctx, page } = await open({ viewport: { width: 1440, height: 900 } }, "/reports");
+    try {
+      ok(await page.locator("#pilot").isVisible() && await reportLink(page, "Results").getAttribute("aria-current") === "page", "/reports opens Results by default");
+      const links = await reportNav(page).getByRole("link").all();
+      const positions = await Promise.all(links.map((link) => link.boundingBox()));
+      ok(positions.length === 4 && positions.every((box) => box && Math.abs(box.y - positions[0].y) < 1), "1440px: all four Reports links share one row");
+      const summary = page.locator("#report-summary");
+      const summaryText = await summary.innerText();
+      const summaryBox = await summary.boundingBox();
+      ok(/12 of 32.*needs more evidence.*TalkBack steps/.test(summaryText) && summaryBox && summaryBox.y + summaryBox.height <= 900, "the cached 12 of 32 finding appears in the first viewport");
+      const coverage = page.locator("#coverage table");
+      const coverageText = await coverage.innerText();
+      ok(["WordPress (51)", "AntennaPod (24)", "Both apps (75)"].every((group) => coverageText.includes(group)) && await coverage.locator("tbody tr").count() === 6, "the six frequencies retain their real dataset denominators");
+      ok(await page.locator("#archived-details").getAttribute("open") === null && !(await page.locator("#results").isVisible()), "archived study details start collapsed");
+
+      await reportLink(page, "Results").focus();
+      await page.keyboard.press("Tab");
+      const labels = reportLink(page, "Labels");
+      const focus = await labels.evaluate((link) => {
+        const style = getComputedStyle(link);
+        return link === document.activeElement && style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2;
+      });
+      ok(focus, "Tab reaches Labels with a visible focus outline");
+      await page.keyboard.press("Enter");
+      await page.locator("#label h1").waitFor();
+      ok(await page.locator("#label h1").evaluate((heading) => heading === document.activeElement) && new URL(page.url()).searchParams.get("view") === "labels", "Enter opens Labels and moves focus to its heading");
+      await page.goBack();
+      ok(await page.locator("#pilot h1").evaluate((heading) => heading === document.activeElement), "Back restores Results and heading focus");
+
+      await page.locator("#archived-details > summary").press("Enter");
+      const detailsButton = page.locator("[data-report-detail]").first();
+      await detailsButton.waitFor();
+      ok(await page.locator("[data-report-row]").count() === 53, "the archived selected run still has 53 per-report rows");
+      await detailsButton.press("Enter");
+      await page.waitForFunction(() => document.activeElement.matches("#detail h3"));
+      await page.keyboard.press("Tab");
+      ok(await page.getByRole("button", { name: "Close", exact: true }).evaluate((button) => button === document.activeElement), "Tab from the report detail heading reaches Close");
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.activeElement === document.querySelector("[data-report-detail]"));
+      ok(await page.locator("#detail").count() === 0, "closing report detail returns focus to its trigger");
+
+      const metadata = await page.locator('link[rel="canonical"], meta[property="og:url"], meta[property="og:image"], meta[name="twitter:image"]').evaluateAll((tags) => tags.map((tag) => new URL(tag.href || tag.content).origin));
+      ok(metadata.length === 4 && metadata.every((origin) => origin === "https://talkback-triage-pilot.vercel.app"), "canonical and share-card URLs point to the current Vercel origin");
+      for (const legacy of ["/reports?view=statistics", "/#/research"]) {
+        await page.goto(new URL(legacy, base).href);
+        ok(await page.locator("#report-summary").isVisible() && await reportLink(page, "Results").getAttribute("aria-current") === "page", legacy + " still opens Results");
+      }
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  for (const width of [320, 768, 1440]) for (const theme of ["light", "dark"]) await guard("Reports at " + width + "px in " + theme, async () => {
+    const { ctx, page } = await open({ viewport: { width, height: 900 } }, "/reports", theme === "dark");
+    try {
+      for (const [view, label, panel] of REPORT_VIEWS) {
+        const route = "/reports?view=" + view;
+        await page.goto(new URL(route, base).href);
+        const heading = page.locator("#" + panel + " h1");
+        await heading.waitFor();
+        const nav = reportNav(page);
+        const current = nav.locator('a[aria-current="page"]');
+        const expectedLabels = REPORT_VIEWS.map(([, name]) => name).join(", ");
+        ok(await page.locator("main nav:visible").count() === 1 && (await nav.getByRole("link").allTextContents()).map((label) => label.trim()).join(", ") === expectedLabels && await current.count() === 1 && (await current.innerText()).trim() === label, route + ": one Reports navigation and correct current link");
+        ok((await overflow(page)) <= 0, width + "px " + route + ": no horizontal page overflow");
+        ok(await page.locator('a[href*=".github.io"], main input[type="password"]:visible').count() === 0, route + ": no GitHub Pages links or visible password gate");
+        if (view === "saved") {
+          const empty = page.locator("#browser-saved-empty");
+          ok(await empty.isVisible() && (await empty.innerText()) === "No saved runs yet. Drafts are kept in this browser.", route + ": fresh guest sees a browser-saved empty state");
+        }
+        const violations = await axeViolations(page);
+        axeCounts[width + "/" + theme + "/" + route] = violations.length;
+        ok(violations.length === 0, "axe " + width + "px " + theme + " " + route + ": " + violations.length + " violations" + (violations.length ? "\n         " + violations.join("\n         ") : ""));
+      }
+    } finally {
+      await ctx.close();
+    }
+  });
 
   console.log("local draft, GitHub import and issue link privacy");
   await guard("local draft autosave", async () => {

@@ -2,12 +2,7 @@
 (() => {
  'use strict';
  const cue=document.querySelector('meta[name="application-name"]').content==='CueReport', app=cue?'cuereport':'issue_warehouse';
- const header=document.querySelector('.product-header'), tools=document.createElement('details');tools.className='ecosystem-tools';
- const summary=document.createElement('summary');summary.textContent='More Tools';tools.append(summary);
- const list=document.createElement('ul');
- for(const [name,path,available] of [['HashWing','flightseal/console/',true],['Mavframe','mavframe/',true],['CueReport','talkback-triage-pilot/',true],['Issue Warehouse','a11y-issue-warehouse/',true],['LeaseQ','leaseq/',false],['Portfolio','portfolio/',true]]){const li=document.createElement('li'),a=document.createElement('a');a.href='https://anirudh763.github.io/'+path;a.textContent=name+(available?'':' — deployment unavailable');li.append(a);list.append(li);}tools.append(list);header.append(tools);
- tools.addEventListener('keydown',e=>{if(e.key==='Escape'){tools.open=false;summary.focus();e.stopPropagation();}});
- document.addEventListener('click',e=>{if(!tools.contains(e.target))tools.open=false;});
+ const header=document.querySelector('.product-header');
  const open=document.createElement('button');open.type='button';open.textContent='Team early access';header.append(open);
  const dlg=document.createElement('dialog');dlg.className='ecosystem-dialog';dlg.setAttribute('aria-label','Team and cloud early access');dlg.innerHTML='<form><h2>Team & cloud early access</h2><p>All current tools are free. Shared team workflows and managed services are prospective.</p><label>Email<input type="email" name="email" required maxlength="254" autocomplete="email"></label><label>Team size<select name="team" required><option value="">Select size</option><option>1–5</option><option>6–25</option><option>26–100</option><option>101+</option></select></label><label>Use case<textarea name="usecase" required maxlength="2000"></textarea></label><p id="early-destination"></p><p role="status" id="early-status"></p><button type="submit">Send interest</button><button type="button" id="early-draft">Save local draft</button><button type="button" id="early-close">Close</button></form>';
  document.body.append(dlg);const form=dlg.querySelector('form'),status=dlg.querySelector('#early-status'),send=form.querySelector('[type=submit]');let controller=null,operation=0;const invalidate=()=>{operation++;controller?.abort();controller=null;send.disabled=false;};

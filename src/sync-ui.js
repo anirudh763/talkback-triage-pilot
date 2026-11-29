@@ -1,6 +1,7 @@
 /* Optional configured Supabase Auth; local profile verification never authorizes server access. */
 addEventListener('DOMContentLoaded',()=>{'use strict';
  const cue=document.querySelector('meta[name="application-name"]').content==='CueReport',app=cue?'cuereport':'issue-warehouse',profiles=ProductSurface.profiles;
+ if(cue)return;
  const trigger=document.createElement('button');trigger.type='button';trigger.className='btn';trigger.textContent='Cloud sync';document.querySelector('.profile-tools').append(trigger);
  const dialog=document.createElement('dialog');dialog.className='ecosystem-dialog';dialog.setAttribute('aria-label','Optional cloud sync');dialog.append(document.getElementById('sync-ui-template').content.cloneNode(true));document.body.append(dialog);const $=id=>document.getElementById(id);
  const origin=document.querySelector('meta[name="workspace-sync-origin"]')?.content||'',key=document.querySelector('meta[name="workspace-sync-public-key"]')?.content||'';let provider=null,configurationError='',remote=null,pending=false,epoch=0;

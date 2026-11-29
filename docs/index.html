@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-KfGB5VOhc/M0lxJ9XuaaYErDeettkHQbhO1WByYUsgc=' 'sha256-9Rc25e27o2Qx2osN8EgedbSpLTpWYfjwWXb53K4EoUw=' 'sha256-lI9Oo76l7ZTpH6uL04wL6bFFXelbcRBfF9i0oztL0QE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-yvDZlDtvFPvhDWhDBQ4EKF0JsB06yNApCUZnrI59RdY=' 'sha256-DCkU5G3bv0epQ9pbzbN+AE/N3nqHTCKIU2jftsr8VEE=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste an Android accessibility bug report and see which details a developer needs are missing: TalkBack steps, app version, device, expected vs. actual. Runs offline in the browser.">
 <meta name="application-name" content="CueReport">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,20 +12,20 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="canonical" href="https://anirudh763.github.io/talkback-triage-pilot/">
+<link rel="canonical" href="https://talkback-triage-pilot.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CueReport">
 <meta property="og:description" content="Prepare accessibility reports with evidence checks, structured drafts and explicit GitHub handoff.">
-<meta property="og:url" content="https://anirudh763.github.io/talkback-triage-pilot/">
-<meta property="og:image" content="https://anirudh763.github.io/talkback-triage-pilot/og-card.png">
+<meta property="og:url" content="https://talkback-triage-pilot.vercel.app/">
+<meta property="og:image" content="https://talkback-triage-pilot.vercel.app/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="CueReport product preview, illustrative layout">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CueReport">
 <meta name="twitter:description" content="Prepare accessibility reports with evidence checks, structured drafts and explicit GitHub handoff.">
-<meta name="twitter:image" content="https://anirudh763.github.io/talkback-triage-pilot/og-card.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CueReport","url":"https://anirudh763.github.io/talkback-triage-pilot/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser","description":"Prepare accessibility reports with evidence checks, structured drafts and explicit GitHub handoff.","isAccessibleForFree":true}</script>
+<meta name="twitter:image" content="https://talkback-triage-pilot.vercel.app/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CueReport","url":"https://talkback-triage-pilot.vercel.app/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser","description":"Prepare accessibility reports with evidence checks, structured drafts and explicit GitHub handoff.","isAccessibleForFree":true}</script>
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -594,8 +594,8 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
 <main id="main">
 <noscript><div class="noscript"><p><strong>This page needs JavaScript.</strong> The report checker and the study results run as scripts in your browser; nothing is sent anywhere. Turn JavaScript on and reload, or read how the checker works and the study's results in the <a href="https://github.com/anirudh763/talkback-triage-pilot#readme">README on GitHub</a>.</p></div></noscript>
 
-<section class="screen" id="overview" aria-labelledby="h-overview" hidden><header><h1 id="h-overview" tabindex="-1">Overview</h1></header><p>Prepare accessibility reports and compare the evidence recognized by the offline checker.</p><server-workspace view="overview"></server-workspace><section class="box pad stack"><h2>Check a report</h2><p>Paste a report, review missing details, then save or export the result.</p><div class="row"><a class="btn primary" href="/workbench">Open Workbench</a><a class="btn" href="/workbench?tool=ablation&report=WP-20770">Compare public sample</a><a href="/reports">Review saved runs</a></div></section></section>
-<section class="screen" id="saved-reports" aria-labelledby="h-saved-reports" hidden><header><h1 id="h-saved-reports" tabindex="-1">Reports</h1></header><server-workspace view="reports"></server-workspace><section id="restored-evaluation" class="box pad stack" hidden></section></section>
+<section class="screen" id="overview" aria-labelledby="h-overview" hidden><header><h1 id="h-overview" tabindex="-1">Overview</h1></header><p>Prepare accessibility reports and compare the evidence recognized by the offline checker.</p><server-workspace view="overview"></server-workspace><section class="box pad stack"><h2>Check a report</h2><p>Paste a report, review missing details, then save or export the result.</p><div class="row"><a class="btn primary" href="/workbench">Open Workbench</a><a class="btn" href="/workbench?tool=ablation&report=WP-20770">Compare public sample</a><a href="/reports?view=saved">Review saved runs</a></div></section></section>
+<section class="screen" id="saved-reports" aria-labelledby="h-saved-reports" hidden><header><h1 id="h-saved-reports" tabindex="-1">Reports</h1></header><p id="browser-saved-empty">No saved runs yet. Drafts are kept in this browser.</p><server-workspace view="reports"></server-workspace><section id="restored-evaluation" class="box pad stack" hidden></section></section>
 <section class="screen" id="settings" aria-labelledby="h-settings" hidden><header><h1 id="h-settings" tabindex="-1">Settings</h1></header><server-workspace view="settings"></server-workspace><section class="box pad stack"><h2>Sound cues</h2><p>Optional short tones for completed actions. Off until enabled in this visit; text updates always remain active.</p><button class="btn" id="audio-toggle" type="button" aria-pressed="false">Enable sound cues</button><label for="audio-volume">Sound cue volume</label><input id="audio-volume" type="range" min="0" max="1" step="0.05" value="0.25"><p id="audio-status" role="status">Sound cues off. Shortcut: Alt+Shift+M outside text fields.</p></section><section class="box pad stack"><h2>Browser drafts</h2><button class="btn" id="import-browser-draft" type="button">Import previous browser draft</button><p id="browser-import-status" role="status">Import is explicit. Existing browser and encrypted copies are retained.</p><div id="settings-local-tools"></div></section><details class="box pad"><summary>Service diagnostics</summary><a href="/system">Open service diagnostics</a></details></section>
 <div id="canonical-tools" class="canonical-tools" hidden><details id="save-options"><summary>Evidence to save</summary><label for="cue-record-kind">Evidence type</label><select id="cue-record-kind"><option value="report">Current report and checks</option><option value="ablation">Current comparison</option><option value="evaluation">Selected evaluation summary</option></select></details><server-workspace view="workbench"></server-workspace><p id="cue-unsynced" role="status"></p></div>
 
@@ -655,7 +655,7 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
           <p class="small muted" id="import-status" role="status" aria-live="polite"></p>
           <p class="small muted">Import replaces the current report.</p>
         </details>
-        <a href="https://anirudh763.github.io/a11y-issue-warehouse/#/explore?q=TalkBack">Explore related source issues</a>
+        <a href="https://github.com/anirudh763/a11y-issue-warehouse">Explore related source issues</a>
         <details><summary>GitHub Action preview</summary><p>Workflow outline, not runnable YAML — no bot is installed or running.</p><button type="button" class="btn" id="bot-dry-run">Preview check on current report</button><pre id="bot-output" role="status"></pre><pre>on: issues.opened
 steps:
   - validate report fields
@@ -801,14 +801,15 @@ steps:
 <section class="screen" id="pilot" aria-labelledby="h-pilot" hidden>
   <header>
     <h1 id="h-pilot" tabindex="-1">Results</h1>
-    <nav class="subnav" aria-label="Research sections" data-sub="research"></nav>
     <p class="lede" id="pilot-lede"></p>
-    <p class="small muted">The 75 issues are an accessibility-issue sample, not only bug reports: by their GitHub type labels, 24 are bugs or crashes, 29 are feature requests or enhancements (for example <a href="https://github.com/AntennaPod/AntennaPod/issues/8145" rel="noopener">AntennaPod #8145</a>, an accessibility concern labelled "Type: Feature request"), 1 is a task and 21 have no type label.</p>
-    <p class="small muted">Exploratory study · Human validation pending.</p>
+    <p class="finding" id="report-summary"></p>
   </header>
 
   <div class="tablewrap" id="coverage" tabindex="0" role="region" aria-label="How often each detail appears in the filed reports"></div>
 
+  <details id="archived-details" class="research-details">
+    <summary>Archived runs and per-report details</summary>
+    <p class="small muted">The 75 issues are an accessibility-issue sample, not only bug reports: by their GitHub type labels, 24 are bugs or crashes, 29 are feature requests or enhancements (for example <a href="https://github.com/AntennaPod/AntennaPod/issues/8145" rel="noopener">AntennaPod #8145</a>, an accessibility concern labelled "Type: Feature request"), 1 is a task and 21 have no type label.</p>
   <p class="notice" id="run-off">Cached results. Live runs require the Claude app.</p>
   <div class="box pad stack" id="run-card" aria-labelledby="run-h" hidden>
     <h2 id="run-h">Run the ablation</h2>
@@ -844,7 +845,8 @@ steps:
   </div>
 
   <div class="stack" id="results"></div>
-  <details><summary>Statistical limits</summary><p>Exact two-sided McNemar tests use discordant evidence judgments on paired reports only. This exploratory convenience sample has no completed human validation or multiple-comparison adjustment. Archived conditions compare one recorded model setting; model tiers are not a controlled cross-model benchmark.</p><a class="btn link" href="#/research/methods">Methods</a></details>
+  </details>
+  <details><summary>Statistical limits</summary><p>Exact two-sided McNemar tests use discordant evidence judgments on paired reports only. This exploratory convenience sample has no completed human validation or multiple-comparison adjustment. Archived conditions compare one recorded model setting; model tiers are not a controlled cross-model benchmark.</p></details>
 </section>
 
 <section class="screen" id="ablation" aria-labelledby="h-ablation" hidden>
@@ -871,7 +873,6 @@ steps:
 <section class="screen" id="label" aria-labelledby="h-label" hidden>
   <header>
     <h1 id="h-label" tabindex="-1">Label reports</h1>
-    <nav class="subnav" aria-label="Research sections" data-sub="research/labels"></nav>
 
   </header>
   <div class="grid2">
@@ -905,7 +906,6 @@ steps:
 <section class="screen" id="about" aria-labelledby="h-about" hidden>
   <header>
     <h1 id="h-about" tabindex="-1">Methods</h1>
-    <nav class="subnav" aria-label="Research sections" data-sub="research/methods"></nav>
     <p class="lede">The question: when an Android accessibility bug report includes TalkBack reproduction steps and the app version, does an AI judge differently whether a developer could start reproducing it? And do people agree with its judgments?</p>
   </header>
   <div class="box pad">
@@ -934,9 +934,9 @@ steps:
     <div class="box pad prose">
       <h2>Closest related work</h2>
       <ul>
-        <li>Aljedaani, Mkaouer, Ludi, Ouni, Jenhani. <a href="https://smilevo.github.io/access/" rel="noopener">On the Identification of Accessibility Bug Reports in Open Source Systems</a>. W4A 2022. Finding which reports are about accessibility; this pilot asks what a developer can do with one.</li>
+        <li>Aljedaani, Mkaouer, Ludi, Ouni, Jenhani. <a href="https://doi.org/10.1145/3493612.3520471" rel="noopener">On the Identification of Accessibility Bug Reports in Open Source Systems</a>. W4A 2022. Finding which reports are about accessibility; this pilot asks what a developer can do with one.</li>
         <li>Johnson, Mahmud, Wendland, Moran, Rubin, Fazzini. <a href="https://arxiv.org/abs/2301.01235" rel="noopener">An Empirical Investigation into the Reproduction of Bug Reports for Android Apps</a>. SANER 2022. Environment and steps are often missing or vague.</li>
-        <li>Bi, Xia, Lo, Aleti. <a href="https://xin-xia.github.io/publication/icsme211.pdf" rel="noopener">A First Look at Accessibility Issues in Popular GitHub Projects</a>. ICSME 2021.</li>
+        <li>Bi, Xia, Lo, Aleti. <a href="https://research.monash.edu/en/publications/a-first-look-at-accessibility-issues-in-popular-github-projects/" rel="noopener">A First Look at Accessibility Issues in Popular GitHub Projects</a>. ICSME 2021.</li>
         <li><a href="https://arxiv.org/abs/2506.00128" rel="noopener">Applying Large Language Models to Issue Classification</a> (2025).</li>
       </ul>
     </div>
@@ -953,7 +953,7 @@ steps:
 </section>
 </main>
 <footer class="sitefoot">
-  <p><a href="https://github.com/anirudh763/talkback-triage-pilot">Source</a> <a href="#/research/methods">Methods</a></p>
+  <p><a href="https://github.com/anirudh763/talkback-triage-pilot">Source</a></p>
 </footer>
   </div>
 </div>
@@ -970,7 +970,7 @@ steps:
 (() => {
   if (typeof window === 'undefined') return;
   const enabled = !!document.querySelector('meta[name="server-persistence"][content="enabled"]');
-  const state = {enabled, session:null, workspace:null, workspaces:[], runs:[], snapshots:[], current:null, status:enabled?'Connecting…':'Server storage is unavailable on this host.', dirty:false, busy:false};
+  const state = {enabled, session:null, workspace:null, workspaces:[], runs:[], snapshots:[], current:null, status:enabled?'Connecting…':'', dirty:false, busy:false};
   const listeners = new Set();
   const savedKeys = new Set();
   let bridge = {}, starting = null, currentKey = '', saving = false, generation = 0;
@@ -1152,8 +1152,9 @@ steps:
   function button(text,action){const item=node('button',text,{type:'button',class:'button btn secondary'});item.addEventListener('click',()=>Promise.resolve(action()).catch(error=>note(error.message)));return item;}
   class ServerWorkspace extends HTMLElement {
     connectedCallback(){
+      if(!enabled){this.hidden=true;return;}
       if(this.built)return;this.built=true;this.classList.add('server-workspace');
-      this.heading=node('h2',this.getAttribute('view')==='reports'?'Saved runs':this.getAttribute('view')==='overview'?'Workspace status':'Server workspace');
+      this.heading=node('h2',this.getAttribute('view')==='reports'?'Workspace records':this.getAttribute('view')==='overview'?'Workspace status':'Server workspace');
       this.status=node('p','',{role:'status','aria-live':'polite','aria-atomic':'true',class:'server-save-status'});
       this.append(this.heading,this.status);this.controls=node('div',null,{class:'server-workspace-actions'});this.append(this.controls);
       this.retry=button('Connect guest workspace',()=>init());this.controls.append(this.retry);
@@ -1168,13 +1169,6 @@ steps:
     disconnectedCallback(){this.unsubscribe?.();this.unsubscribe=null;this.built=false;this.optionKey=this.runKey=this.snapshotKey=null;this.replaceChildren();}
     buildSettings(){
       const hint=node('p','Snapshots stay on this server’s persistent volume. Download an export before relying on a single device.');this.append(hint);
-      this.auth=node('details',null);this.auth.append(node('summary','Account on this server'));
-      const form=node('form',null);this.auth.append(form);
-      const user=node('input',null,{name:'username',type:'email',autocomplete:'username',required:'',maxlength:'100'});const userLabel=node('label','Email');userLabel.append(user);
-      const password=node('input',null,{name:'password',type:'password',autocomplete:'current-password',required:'',minlength:'12',maxlength:'128'});const passLabel=node('label','Password');passLabel.append(password);
-      const mode=node('select',null,{'aria-label':'Account action'});mode.append(node('option','Sign in',{value:'login'}),node('option','Create account',{value:'signup'}));mode.onchange=()=>password.autocomplete=mode.value==='signup'?'new-password':'current-password';
-      const submit=node('button','Continue',{type:'submit',class:'button btn primary'});form.append(userLabel,passLabel,mode,submit,node('p','This is an account on this server. No external identity verification or email recovery is configured.'));
-      form.addEventListener('submit',async event=>{event.preventDefault();if(await authenticate(mode.value,user.value,password.value))password.value='';});this.append(this.auth);
       this.snapshots=node('div',null,{class:'server-snapshots'});this.append(node('h3','Snapshots'),this.snapshots);
     }
     update(){
@@ -1185,7 +1179,6 @@ steps:
       this.saveButton.hidden=this.getAttribute('view')==='overview';this.snapshotButton.hidden=this.getAttribute('view')!=='settings';this.logOut.hidden=!state.session||this.getAttribute('view')!=='settings';
       const options=state.workspaces.map(w=>[w.id,w.name||w.title]);if(JSON.stringify(options)!==this.optionKey){this.optionKey=JSON.stringify(options);this.select.replaceChildren(...options.map(([id,name])=>node('option',name,{value:id})));}if(state.workspace)this.select.value=state.workspace.id;
       this.summary.textContent=state.session?`${state.session.role==='account'?'Account':'Guest'} · ${state.workspace?.name||state.workspace?.title||'Workspace'} · ${state.runs.length} saved runs shown`:'Your browser drafts are retained. Connect a guest workspace to save on this server.';
-      if(this.auth){this.auth.hidden=!state.session?.auth_enabled||state.session.role==='account';if(this.auth.hidden)this.auth.querySelector('[name=password]').value='';}
       if(this.getAttribute('view')==='reports'){
         const key=JSON.stringify([state.runs,!!bridge.restore]);if(key!==this.runKey){this.runKey=key;this.list.replaceChildren();if(!state.runs.length)this.list.append(node('p','No saved runs in this workspace.'));
           for(const run of state.runs){const section=node('section',null,{class:'server-run'});section.append(node('h3',run.title),node('p',run.kind+' · '+run.source+' · '+new Date(run.created_at).toLocaleString()));
@@ -2202,13 +2195,13 @@ steps:
         <a href="#/app/examples"><strong>Examples</strong><span>Inspect public Android reports.</span></a>
         <a href="#/app/research/methods"><strong>Research & methods</strong><span>Understand the rules and exploratory study.</span></a>
       </div></details></nav>
-      <div class="product-actions"><a href="#/login">Log in</a><a class="btn" href="#/signup">Create account</a><a class="btn primary" href="#/app">Launch Workspace</a><span id="header-profile" hidden></span><button type="button" data-logout id="header-logout" hidden>Log out</button><button class="btn theme-toggle" type="button" aria-pressed="false">Dark theme</button></div>
+      <div class="product-actions"><a class="btn primary" href="#/app">Launch Workspace</a><span id="header-profile" hidden></span><button type="button" data-logout id="header-logout" hidden>Log out</button><button class="btn theme-toggle" type="button" aria-pressed="false">Dark theme</button></div>
     </header>
     <main id="product-main" tabindex="-1">
       <section data-product-page="home" class="product-hero">
         <div><p class="product-kicker">Android accessibility reports</p><h1 tabindex="-1">Keep the evidence.<br>Complete the report.</h1><p class="product-lead">Check the details in a TalkBack report, fill the gaps and prepare a portable draft for the maintainer.</p>
-          <div class="product-actions"><button type="button" class="btn primary" data-demo>Try Live Demo</button><a class="btn" href="#/signup">Create free account</a></div>
-          <p>All tools are free. Profiles are optional.</p><a href="#/app/research/methods">Checks, coverage & research limits</a>
+          <div class="product-actions"><button type="button" class="btn primary" data-demo>Try Live Demo</button></div>
+          <a href="#/app/research/methods">Checks, coverage & research limits</a>
         </div>
         <section class="hero-task" aria-labelledby="hero-task-title"><h2 id="hero-task-title">Check a report</h2><label for="hero-input">Report excerpt</label><textarea id="hero-input" maxlength="4000" rows="5">With TalkBack enabled, swipe to Save. It announces “Button”. Expected: “Save, button”. Actual: “Button”.</textarea><div class="product-actions"><button id="hero-run" class="btn primary" type="button">Check details</button><button id="hero-continue" class="btn" type="button">Continue in workspace</button></div><div id="hero-output" role="status"></div></section>
         <div class="product-showcase" aria-label="Product preview">
@@ -2218,16 +2211,6 @@ steps:
           <div class="product-preview" data-slide="3" hidden><p class="product-kicker">Maintainer handoff</p><h2>A draft you can take with you.</h2><div class="preview-tags"><span>Markdown</span><span>Clipboard</span><span>GitHub draft</span></div><p>Review the output and submit it yourself. No issue is posted automatically.</p><p>Save drafts explicitly to an optional local profile.</p></div>
           <div class="product-showcase-controls" aria-label="Preview controls"><button type="button" data-slide-select="0" aria-pressed="true">Report</button><button type="button" data-slide-select="1" aria-pressed="false">Checks</button><button type="button" data-slide-select="2" aria-pressed="false">Repair</button><button type="button" data-slide-select="3" aria-pressed="false">Handoff</button><button type="button" id="preview-pause">Pause previews</button></div>
         </div>
-      </section>
-      <section data-product-page="auth" class="product-auth" hidden>
-        <form id="profile-form"><h1 id="profile-heading" tabindex="-1">Log in</h1><p>Saved on this browser.</p>
-          <label for="profile-name">Profile name</label><input id="profile-name" name="username" autocomplete="username" required minlength="3" maxlength="40">
-          <label for="profile-password">Password</label><div class="password-field"><input id="profile-password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="256"><button type="button" id="password-toggle" aria-pressed="false">Show password</button></div>
-          <p class="small">12–256 characters. Password managers and paste are supported.</p>
-          <p id="pending-guest-note" hidden>Only the current report will be imported. After login, choose a name and Save to confirm.</p><p id="profile-error" role="alert"></p><button type="submit" class="btn primary" id="profile-submit">Log in</button>
-          <button type="button" class="btn" data-demo>Continue with Demo</button><a id="profile-switch" href="#/signup">Create a local profile</a>
-        </form>
-        <aside><h2>Your drafts, on this browser.</h2><p>Save up to ten named report drafts. Every public tool is also available to guests.</p><p>Passwords are hashed; saved work is not encrypted. These profiles do not provide cloud sync, verified identity or password recovery.</p><p>Other apps on this GitHub Pages origin share browser storage. Use a separate browser profile for device-level separation.</p></aside>
       </section>
       <section data-product-page="saved" class="product-saved" hidden><h1 tabindex="-1">Saved work</h1><p id="profile-identity"></p><p>Saved on this browser. Restored drafts remain editable.</p><ul id="saved-work-list"></ul><p id="saved-work-status" role="status"></p><button type="button" class="btn" id="delete-all-work">Delete all saved work</button><a class="btn" href="#/app">Open workspace</a><button type="button" class="btn" data-logout>Log out</button></section>
     </main>`;
@@ -2245,7 +2228,7 @@ steps:
   navigation.addEventListener('keydown', (event) => { if (event.key === 'Escape' && compactNavigation.matches) { navigation.open = false; navigationSummary.focus(); event.preventDefault(); } });
 
   const bar = document.createElement('nav'); bar.className = 'profile-tools'; bar.setAttribute('aria-label', 'Local profile');
-  bar.innerHTML = '<a href="#/">Home</a><a id="workspace-profile" href="#/login">Local profile</a><button type="button" id="save-work" class="btn">Save work</button><a href="#/saved">Saved work</a><button type="button" class="btn" data-logout hidden>Log out</button>';
+  bar.innerHTML = '<a href="#/">Home</a><a id="workspace-profile" href="#/profile" hidden>Local profile</a><button type="button" id="save-work" class="btn" hidden>Save work</button><a href="#/saved">Saved work</a><button type="button" class="btn" data-logout hidden>Log out</button>';
   const localArea = document.createElement('section'); localArea.className = 'local-work-area'; localArea.setAttribute('aria-label','Local work tools');
   const localWork = document.createElement('details'); localWork.className = 'local-work';
   const localSummary = document.createElement('summary'); localSummary.textContent = 'Local work';
@@ -2254,8 +2237,7 @@ steps:
   const saveDialog = document.createElement('dialog'); saveDialog.className = 'product-save-dialog';
   saveDialog.innerHTML = '<form id="save-work-form"><h2>Save work</h2><label for="save-work-name">Name</label><input id="save-work-name" maxlength="80" required><p>Saved on this browser, without encryption.</p><p id="save-work-error" role="alert"></p><button class="btn primary" type="submit">Save</button><button class="btn" id="save-work-close" type="button">Cancel</button></form>';
   document.body.append(saveDialog);
-  let pendingGuest = null;
-  let adapter = null, authPending = false, page = '', currentSlide = 0, userPaused = false, hovered = false, focused = false;
+  let adapter = null, page = '', currentSlide = 0, userPaused = false, hovered = false, focused = false;
   try { userPaused = localStorage.getItem('cuereport_preview_paused_v1') === 'true'; } catch { /* Preview controls still work without storage. */ }
   const rememberPause = () => { try { localStorage.setItem('cuereport_preview_paused_v1', String(userPaused)); } catch { /* Current-page choice remains active. */ } };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2291,25 +2273,11 @@ steps:
   document.addEventListener('click', (e) => { if (!menus.some((d) => d.contains(e.target))) closeMenus(); });
   function logout() { profiles.logout(); history.replaceState(null, '', location.pathname + '#/'); window.dispatchEvent(new HashChangeEvent('hashchange')); }
   document.querySelectorAll('[data-logout]').forEach((b) => { b.onclick = logout; });
-  surface.querySelectorAll('[data-demo]').forEach((b) => { b.onclick = () => { if (pendingGuest && !profiles.current()) { const value=pendingGuest.value; pendingGuest=null; adapter?.restore(value); } else go('#/app'); }; });
-  $('password-toggle').onclick = () => { const show = $('profile-password').type === 'password'; $('profile-password').type = show ? 'text' : 'password'; $('password-toggle').textContent = show ? 'Hide password' : 'Show password'; $('password-toggle').setAttribute('aria-pressed', String(show)); };
-  $('profile-form').onsubmit = async (e) => {
-    e.preventDefault(); if (authPending) return;
-    authPending = true; $('profile-submit').disabled = true; $('profile-error').textContent = 'Checking local profile…';
-    const requestPage = page;
-    const requestedReturn = new URLSearchParams(location.hash.split('?')[1] || '').get('return');
-    const returnPath = ['/app', '/app/check', '/app/draft', '/app/examples', '/app/research', '/app/research/labels', '/app/research/methods'].includes(requestedReturn) ? '#' + requestedReturn : '#/app';
-    try {
-      await (rawPath() === 'signup' ? profiles.signup($('profile-name').value, $('profile-password').value) : profiles.login($('profile-name').value, $('profile-password').value));
-      $('profile-password').value = ''; $('profile-error').textContent = '';
-      if (page === requestPage && profiles.current()) { if (pendingGuest) { const value=pendingGuest.value; pendingGuest=null; adapter.restore(value); openSave(); } else go(returnPath); }
-    } catch (error) { if (page === requestPage) $('profile-error').textContent = error.message; }
-    finally { authPending = false; $('profile-submit').disabled = false; }
-  };
+  surface.querySelectorAll('[data-demo]').forEach((button) => { button.onclick = () => go('#/app'); });
   function renderSaved() {
     const user = profiles.current(); $('profile-identity').textContent = user ? user.name : 'No local profile is unlocked.';
     $('saved-work-list').replaceChildren(); $('delete-all-work').disabled = !user;
-    if (!user) { $('saved-work-status').textContent = 'Log in to restore saved work. Guest tools remain available.'; return; }
+    if (!user) { $('saved-work-status').textContent = 'No saved work is open in this browser.'; return; }
     try {
       const records = profiles.list(); $('saved-work-status').textContent = records.length ? `${records.length} of 10 entries.` : 'No saved work.';
       for (const record of records) {
@@ -2325,7 +2293,7 @@ steps:
   $('saved-work-status').tabIndex = -1;
   $('delete-all-work').onclick = async () => { if (!confirm('Delete all saved work for this local profile? This cannot be undone.')) return; try { await profiles.clear(); renderSaved(); } catch (error) { $('saved-work-status').textContent = error.message; } };
   function openSave() { $('save-work-error').textContent = ''; $('save-work-name').value = ''; saveDialog.showModal(); $('save-work-name').focus(); }
-  $('save-work').onclick = () => { if (!profiles.current()) { try { pendingGuest = { value: adapter.capture() }; go('#/login'); } catch(error) { alert(error.message); } return; } openSave(); };
+  $('save-work').onclick = () => { if (profiles.current()) openSave(); };
   $('save-work-close').onclick = () => saveDialog.close();
   saveDialog.addEventListener('close', () => { if (!shell.hidden) $('save-work').focus(); });
   $('save-work-form').onsubmit = async (e) => { e.preventDefault(); const button = e.target.querySelector('[type=submit]'); button.disabled = true; try { await profiles.save($('save-work-name').value, adapter.capture()); saveDialog.close(); go('#/saved'); } catch (error) { if (saveDialog.open) $('save-work-error').textContent = error.message; } finally { button.disabled = false; } };
@@ -2336,10 +2304,9 @@ steps:
     const changedIdentity = lastIdentity?.id !== identity?.id;
     const loggedOut = lastIdentity && !identity; lastIdentity = identity;
     if (changedIdentity || !identity) adapter?.reset(); $('hero-input').value=initialHero; $('hero-output').replaceChildren(); if (saveDialog.open) saveDialog.close();
-    $('workspace-profile').textContent = identity ? identity.name : 'Local profile'; $('workspace-profile').href = identity ? '#/profile' : '#/login';
+    $('workspace-profile').textContent = identity ? identity.name : 'Local profile'; $('workspace-profile').hidden = !identity; $('save-work').hidden = !identity;
     bar.querySelector('[data-logout]').hidden = true;
     $('header-logout').hidden = !identity; $('header-profile').hidden = !identity; $('header-profile').textContent = identity?.name || '';
-    if (loggedOut) { pendingGuest=null; $('hero-output').replaceChildren(); }
     if (loggedOut) { history.replaceState(null, '', location.pathname + '#/'); window.dispatchEvent(new HashChangeEvent('hashchange')); }
     else if (!identity && page === 'saved') renderSaved();
   });
@@ -2351,7 +2318,7 @@ steps:
     finally {if(generation===heroGeneration)button.disabled=false;}
   };
   $('hero-continue').onclick=()=>{try{adapter.heroContinue($('hero-input').value);}catch(error){$('hero-output').textContent=error.message;}};
-  addEventListener('cuereport-private-reset',event=>{if(event.detail?.server)pendingGuest=null;heroGeneration++;profiles.cancel();$('profile-password').value='';$('profile-error').textContent='';$('hero-output').replaceChildren();$('hero-input').value=initialHero;if(saveDialog.open)saveDialog.close();});
+  addEventListener('cuereport-private-reset',()=>{heroGeneration++;profiles.cancel();$('hero-output').replaceChildren();$('hero-input').value=initialHero;if(saveDialog.open)saveDialog.close();});
   let routeInitialized = false;
   window.ProductSurface = {
     profiles,
@@ -2360,16 +2327,15 @@ steps:
     restore(value, options) { adapter?.restore(value, options); },
     route() {
       const wasInitialized = routeInitialized; routeInitialized = true;
+      if (['login', 'signup'].includes(rawPath())) history.replaceState(null, '', location.pathname + '#/app');
       const legacyReport = !rawPath() && ['report', 'text'].some((key) => new URLSearchParams(location.hash.split('?')[1] || '').has(key));
-      const path = legacyReport ? 'check' : rawPath(), next = ['', 'login', 'signup', 'saved', 'profile'].includes(path) ? path === '' ? 'home' : ['saved', 'profile'].includes(path) ? 'saved' : 'auth' : '';
-      if (pendingGuest && next !== 'auth' && !profiles.current()) { const value=pendingGuest.value; pendingGuest=null; adapter?.restore(value); }
+      const path = legacyReport ? 'check' : rawPath();
+      const next = path === '' ? 'home' : ['saved', 'profile'].includes(path) ? 'saved' : '';
       const changed = page !== next || surface.dataset.route !== path;
-      if (changed) { if (compactNavigation.matches) navigation.open = false; profiles.cancel(); $('profile-password').value = ''; $('profile-password').type = 'password'; $('password-toggle').textContent = 'Show password'; $('password-toggle').setAttribute('aria-pressed', 'false'); $('profile-error').textContent = ''; closeMenus(); }
+      if (changed) { if (compactNavigation.matches) navigation.open = false; profiles.cancel(); closeMenus(); }
       page = next; surface.dataset.route = path; surface.hidden = !next; shell.hidden = !!next;
       productHeader.dataset.workspace=String(!next);productHeader.querySelector('.theme-toggle').hidden=!next;if (!next) return false;
       surface.querySelectorAll('[data-product-page]').forEach((s) => { s.hidden = s.dataset.productPage !== next; });
-      $('pending-guest-note').hidden = !pendingGuest;
-      surface.querySelector('[data-product-page=auth] [data-demo]').textContent=pendingGuest?'Return to guest work':'Continue with Demo';
       productHeader.querySelector('.theme-toggle').hidden=!next;
       if (next) {
         const safeURL = new URL(location.href); safeURL.searchParams.delete('text');
@@ -2377,9 +2343,8 @@ steps:
         if (split >= 0) { const query = new URLSearchParams(safeURL.hash.slice(split+1)); query.delete('text'); if (query.has('return') && !/^\/app(?:\/(?:check|draft|examples|research(?:\/(?:labels|methods))?))?$/.test(query.get('return'))) query.delete('return'); safeURL.hash = safeURL.hash.slice(0,split) + (query.size ? '?' + query : ''); }
         if (safeURL.href !== location.href) history.replaceState(null, '', safeURL);
       }
-      if (next === 'auth') { const signup = path === 'signup'; $('profile-heading').textContent = signup ? 'Create a local profile' : 'Log in'; $('profile-submit').textContent = signup ? 'Create profile' : 'Log in'; $('profile-password').autocomplete = signup ? 'new-password' : 'current-password'; $('profile-switch').href = signup ? '#/login' : '#/signup'; $('profile-switch').textContent = signup ? 'Log in to an existing profile' : 'Create a local profile'; }
       if (next === 'saved') renderSaved();
-      document.title = `${next === 'home' ? 'CueReport' : next === 'auth' ? $('profile-heading').textContent + ' – CueReport' : 'Saved work – CueReport'}`;
+      document.title = `${next === 'home' ? 'CueReport' : 'Saved work – CueReport'}`;
       if (changed && wasInitialized) { surface.querySelector(`[data-product-page="${next}"] h1`).focus({ preventScroll: true }); window.scrollTo(0, 0); }
       return true;
     },
@@ -2445,12 +2410,7 @@ steps:
 (() => {
  'use strict';
  const cue=document.querySelector('meta[name="application-name"]').content==='CueReport', app=cue?'cuereport':'issue_warehouse';
- const header=document.querySelector('.product-header'), tools=document.createElement('details');tools.className='ecosystem-tools';
- const summary=document.createElement('summary');summary.textContent='More Tools';tools.append(summary);
- const list=document.createElement('ul');
- for(const [name,path,available] of [['HashWing','flightseal/console/',true],['Mavframe','mavframe/',true],['CueReport','talkback-triage-pilot/',true],['Issue Warehouse','a11y-issue-warehouse/',true],['LeaseQ','leaseq/',false],['Portfolio','portfolio/',true]]){const li=document.createElement('li'),a=document.createElement('a');a.href='https://anirudh763.github.io/'+path;a.textContent=name+(available?'':' — deployment unavailable');li.append(a);list.append(li);}tools.append(list);header.append(tools);
- tools.addEventListener('keydown',e=>{if(e.key==='Escape'){tools.open=false;summary.focus();e.stopPropagation();}});
- document.addEventListener('click',e=>{if(!tools.contains(e.target))tools.open=false;});
+ const header=document.querySelector('.product-header');
  const open=document.createElement('button');open.type='button';open.textContent='Team early access';header.append(open);
  const dlg=document.createElement('dialog');dlg.className='ecosystem-dialog';dlg.setAttribute('aria-label','Team and cloud early access');dlg.innerHTML='<form><h2>Team & cloud early access</h2><p>All current tools are free. Shared team workflows and managed services are prospective.</p><label>Email<input type="email" name="email" required maxlength="254" autocomplete="email"></label><label>Team size<select name="team" required><option value="">Select size</option><option>1–5</option><option>6–25</option><option>26–100</option><option>101+</option></select></label><label>Use case<textarea name="usecase" required maxlength="2000"></textarea></label><p id="early-destination"></p><p role="status" id="early-status"></p><button type="submit">Send interest</button><button type="button" id="early-draft">Save local draft</button><button type="button" id="early-close">Close</button></form>';
  document.body.append(dlg);const form=dlg.querySelector('form'),status=dlg.querySelector('#early-status'),send=form.querySelector('[type=submit]');let controller=null,operation=0;const invalidate=()=>{operation++;controller?.abort();controller=null;send.disabled=false;};
@@ -2486,11 +2446,11 @@ addEventListener('DOMContentLoaded',()=>{'use strict';const cue=document.querySe
  trigger.onclick=()=>{reset();error('Encrypted transfer only. Lost backup passphrases cannot be recovered. Existing saved work is not encrypted on this device.');dialog.showModal();$('backup-passphrase').focus();};$('backup-close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{reset();trigger.focus();});const resetPrivate=()=>{reset();$('restore-name').value='';$('backup-status').textContent='';if(dialog.open)dialog.close();};profiles.subscribe(resetPrivate);addEventListener('cuereport-private-reset',event=>{if(event.detail?.server)serverEpoch++;resetPrivate();});
  function validate(document){if(cue&&document?.dataset!==undefined)throw Error('Dataset backup belongs to Issue Warehouse.');if(document&&Object.keys(document).some(k=>!['schema','profileName','entries','dataset'].includes(k)))throw Error('Unknown backup field.');if(!document||document.schema!==1||!Array.isArray(document.entries)||document.entries.length>10||typeof document.profileName!=='string'||document.profileName.length>40)throw Error('Unsupported backup document.');for(const r of document.entries){const v=r?.value;if(r&&Object.keys(r).some(k=>!['name','value'].includes(k)))throw Error('Unknown entry field.');if(v&&Object.keys(v).some(k=>!(cue?['version','title','body']:['version','sql','filters','snapshot']).includes(k)))throw Error('Unknown saved-work field.');if(!r||typeof r.name!=='string'||!r.name.trim()||r.name.length>80||!v||v.version!==1)throw Error('Invalid work entry.');if(cue){if(typeof v.title!=='string'||v.title.length>1000||typeof v.body!=='string'||v.body.length>64000)throw Error('Invalid report entry.');}else if(typeof v.sql!=='string'||new TextEncoder().encode(v.sql).length>4096||typeof v.filters!=='string'||v.filters.length>8192||(v.snapshot!==null&&typeof v.snapshot!=='string'))throw Error('Invalid query entry.');}return document;}
  async function action(fn){if(busy){error('A local cryptographic operation is still running. Wait briefly, then retry.');return;}busy=true;const version=ticket,revision=profiles.revision();error('Processing locally…');try{await fn(()=>version===ticket&&revision===profiles.revision());}catch(e){if(version===ticket)error(e.message);}finally{if(version===ticket)busy=false;}}
- $('backup-export').onclick=()=>action(async valid=>{const current=profiles.current();if(!current)throw Error('Log in and explicitly save work before exporting a profile.');const doc=validate({schema:1,profileName:current.name,entries:profiles.list().map(({name,value})=>({name,value}))});const encrypted=await EncryptedBackup.seal(app,doc,$('backup-passphrase').value);if(!valid())return;const url=URL.createObjectURL(new Blob([encrypted],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=app+'-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);error('Encrypted download requested. Only explicitly saved work was included; current unsaved work was excluded.');});
+ $('backup-export').onclick=()=>action(async valid=>{const current=profiles.current();if(!current)throw Error('Open a local profile and explicitly save work before exporting a profile.');const doc=validate({schema:1,profileName:current.name,entries:profiles.list().map(({name,value})=>({name,value}))});const encrypted=await EncryptedBackup.seal(app,doc,$('backup-passphrase').value);if(!valid())return;const url=URL.createObjectURL(new Blob([encrypted],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=app+'-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);error('Encrypted download requested. Only explicitly saved work was included; current unsaved work was excluded.');});
  $('backup-decrypt').onclick=()=>action(async valid=>{const file=$('backup-file').files[0];if(!file||file.size>EncryptedBackup.MAX_FILE)throw Error('Choose an encrypted JSON backup up to 5 MiB.');const passphrase=$('backup-passphrase').value,text=await file.text();if(!valid())return;const doc=validate(await EncryptedBackup.open(app,text,passphrase));if(!valid())return;staging=doc;$('backup-preview').textContent=JSON.stringify({profileName:doc.profileName,entries:doc.entries.map(x=>({name:x.name,characters:JSON.stringify(x.value).length}))},null,2);$('restore-name').value=doc.profileName;$('backup-commit').disabled=false;error('Decrypted and validated in memory. Review entries and choose a new profile or merge before committing. Nothing restored yet.');});
- $('backup-commit').onclick=()=>action(async valid=>{if(!staging)throw Error('Decrypt and review a backup first.');const ownerTicket=serverEpoch,entries=staging.entries;let restored;if($('restore-mode').value==='new'){if(!valid())return;restored=await profiles.restoreEntries(entries,{newName:$('restore-name').value,password:$('restore-password').value,isCurrent:valid});}else{if(!profiles.current())throw Error('Log in to merge, or choose a new profile.');if(!valid())return;restored=await profiles.restoreEntries(entries,{isCurrent:valid});}if(ownerTicket!==serverEpoch)return;if(restored?.id!==profiles.current()?.id)throw Error('Profile changed after restore. Saved entries remain with the selected profile.');staging=null;location.hash='#/saved';error('Saved work restored. Open Saved work and choose Restore explicitly; SQL never runs automatically.');$('backup-commit').disabled=true;});
+ $('backup-commit').onclick=()=>action(async valid=>{if(!staging)throw Error('Decrypt and review a backup first.');const ownerTicket=serverEpoch,entries=staging.entries;let restored;if($('restore-mode').value==='new'){if(!valid())return;restored=await profiles.restoreEntries(entries,{newName:$('restore-name').value,password:$('restore-password').value,isCurrent:valid});}else{if(!profiles.current())throw Error('Open a local profile to merge, or choose a new profile.');if(!valid())return;restored=await profiles.restoreEntries(entries,{isCurrent:valid});}if(ownerTicket!==serverEpoch)return;if(restored?.id!==profiles.current()?.id)throw Error('Profile changed after restore. Saved entries remain with the selected profile.');staging=null;location.hash='#/saved';error('Saved work restored. Open Saved work and choose Restore explicitly; SQL never runs automatically.');$('backup-commit').disabled=true;});
 window.PortableWorkspace={validate,
- capture(){const current=profiles.current();if(!current)throw Error('Log in and save selected work first.');return validate({schema:1,profileName:current.name,entries:profiles.list().map(({name,value})=>({name,value}))});},
+ capture(){const current=profiles.current();if(!current)throw Error('Open a local profile and save selected work first.');return validate({schema:1,profileName:current.name,entries:profiles.list().map(({name,value})=>({name,value}))});},
  review(document){reset();staging=validate(document);$('backup-preview').textContent=JSON.stringify({profileName:staging.profileName,entries:staging.entries.map(x=>x.name)},null,2);$('restore-name').value=staging.profileName;$('backup-commit').disabled=false;error('Cloud snapshot staged. Review and confirm local restore; existing work is unchanged.');dialog.showModal();}
  };
 });
@@ -2630,6 +2590,7 @@ window.PortableWorkspace={validate,
 /* Optional configured Supabase Auth; local profile verification never authorizes server access. */
 addEventListener('DOMContentLoaded',()=>{'use strict';
  const cue=document.querySelector('meta[name="application-name"]').content==='CueReport',app=cue?'cuereport':'issue-warehouse',profiles=ProductSurface.profiles;
+ if(cue)return;
  const trigger=document.createElement('button');trigger.type='button';trigger.className='btn';trigger.textContent='Cloud sync';document.querySelector('.profile-tools').append(trigger);
  const dialog=document.createElement('dialog');dialog.className='ecosystem-dialog';dialog.setAttribute('aria-label','Optional cloud sync');dialog.append(document.getElementById('sync-ui-template').content.cloneNode(true));document.body.append(dialog);const $=id=>document.getElementById(id);
  const origin=document.querySelector('meta[name="workspace-sync-origin"]')?.content||'',key=document.querySelector('meta[name="workspace-sync-public-key"]')?.content||'';let provider=null,configurationError='',remote=null,pending=false,epoch=0;
@@ -2752,8 +2713,9 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
   const sound = event => window.CueAudio?.cue(event);
   function canonicalPage() { return !location.hash ? ({'/':'overview','/overview':'overview','/workbench':'workbench','/reports':'reports','/settings':'settings'})[location.pathname] : null; }
   const toolPaths = {check:'check', draft:'draft', examples:'examples', ablation:'ablation'};
-  const reportPaths = {saved:'saved-reports', statistics:'statistics', labels:'research/labels', methods:'research/methods'};
-  function contextualLinks(page) { return page === 'workbench' ? [['check','Report'],['draft','Draft'],['ablation','Ablation'],['examples','Examples']] : [['saved','Saved runs'],['statistics','Statistics'],['labels','Labels'],['methods','Methods']]; }
+  const reportPaths = {results:'research', labels:'research/labels', methods:'research/methods', saved:'saved-reports'};
+  const reportTabs = [['results','Results'],['labels','Labels'],['methods','Methods'],['saved','Saved runs']];
+  function contextualLinks(page) { return page === 'workbench' ? [['check','Report'],['draft','Draft'],['ablation','Ablation'],['examples','Examples']] : reportTabs; }
 
   const ROUTES = {
     overview:{panel:"overview",title:"Overview",nav:"overview"},
@@ -2773,7 +2735,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
   const PANELS = ["overview", "saved-reports", "settings", "check", "draft", "examples", "pilot", "label", "about", "ablation", "system", "notfound"];
   const parseHash = () => {
     const canonical = canonicalPage();
-    if (canonical) { const params = new URLSearchParams(location.search); return {path: canonical === 'workbench' ? toolPaths[params.get('tool')] || 'check' : canonical === 'reports' ? reportPaths[params.get('view')] || 'saved-reports' : canonical, params}; }
+    if (canonical) { const params = new URLSearchParams(location.search); return {path: canonical === 'workbench' ? toolPaths[params.get('tool')] || 'check' : canonical === 'reports' ? reportPaths[params.get('view')] || 'research' : canonical, params}; }
     const direct = !location.hash && ({ "/ablation": "ablation", "/statistics": "statistics", "/system": "system" })[location.pathname];
     if (direct) return { path: direct, params: new URLSearchParams(location.search) };
     const raw = location.hash.replace(/^#\/?/, "").replace(/^app(?=\/|$)/, "").replace(/^\//, ""); const q = raw.indexOf("?");
@@ -2786,12 +2748,6 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     const want = hashFor(path, params); if (location.hash !== want) history.replaceState(null, "", want);
   };
   const current = () => { const p = parseHash().path; return ROUTES[p] ? p : p === "" ? "check" : null; };
-
-  // the research screens share a small section nav
-  for (const nav of $$("nav[data-sub]")) {
-    nav.append(h("ul", null, [["research", "Results"], ["research/labels", "Labels"], ["research/methods", "Methods"]].map(([p, t]) =>
-      h("li", null, h("a", { href: "#/" + p, "aria-current": nav.dataset.sub === p ? "page" : null }, t)))));
-  }
 
   let firstRoute = true;
   function route() {
@@ -2831,8 +2787,24 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     $('#sample-scenario').open=!canonical;const options=$('#report-options');if(options)options.open=!canonical;arrangeReportOptions();
     document.body.classList.toggle('canonical-shell', !!canonical || !location.hash && ['/ablation','/statistics','/system'].includes(location.pathname));
     for (const link of $$('[data-canonical]')) { if (document.body.classList.contains('canonical-shell') && link.dataset.canonical === (canonical || (path === 'system' ? 'settings' : path === 'statistics' ? 'reports' : 'workbench'))) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current'); }
-    const tabs = $('#context-tabs'); if (tabs) tabs.remove();
-    if (canonical === 'workbench' || canonical === 'reports') { const nav=h('nav',{id:'context-tabs','aria-label':canonical === 'workbench' ? 'Report tools' : 'Report views',class:'context-tabs'},contextualLinks(canonical).map(([key,label])=>h('a',{href:'/'+canonical+'?'+(canonical==='workbench'?'tool':'view')+'='+key,'aria-current':path===(canonical==='workbench'?toolPaths[key]:reportPaths[key])?'page':null},label))); $('#'+panel+' header').after(nav); }
+    const tabs = $('#context-tabs');
+    if (tabs) tabs.remove();
+    const reportView = path === 'statistics' ? 'research' : path;
+    const showReportTabs = Object.values(reportPaths).includes(reportView);
+    if (canonical === 'workbench' || showReportTabs) {
+      const workbench = canonical === 'workbench';
+      const links = workbench ? contextualLinks(canonical) : reportTabs;
+      const nav = h('nav', {id:'context-tabs', 'aria-label':workbench ? 'Report tools' : 'Report views', class:'context-tabs'}, links.map(([key,label]) => {
+        const destination = workbench ? toolPaths[key] : reportPaths[key];
+        const href = workbench ? '/workbench?tool=' + key
+          : canonical === 'reports' || path === 'statistics' ? '/reports?view=' + key : hashFor(destination);
+        return h('a', {href, 'aria-current':reportView === destination ? 'page' : null}, label);
+      }));
+      const header = $('#' + panel + ' header');
+      if (showReportTabs) header.querySelector('h1').after(nav);
+      else header.after(nav);
+    }
+    $('#browser-saved-empty').hidden = isServer();
     const activeHeading = $('#'+panel+' h1'); if (activeHeading) activeHeading.textContent = title;
     $('#canonical-tools').hidden = canonical !== 'workbench';
     if (canonical === 'workbench') $('#'+panel+' header').after($('#canonical-tools'));
@@ -2850,7 +2822,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     if (!firstRoute) { const hd = $("#" + panel + " h1"); if (hd) hd.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     firstRoute = false;
   }
-  document.addEventListener('click', event => { const link=event.target.closest('a[href]'); if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; const url=new URL(link.href,location.href);if(url.origin===location.origin&&canonicalPage()&&url.hash.startsWith('#/')){const [path,query]=url.hash.slice(2).split('?'),tools={check:'check',draft:'draft',examples:'examples',ablation:'ablation'},views={research:'statistics','research/labels':'labels','research/methods':'methods'};if(tools[path]||views[path]){const params=new URLSearchParams(query||'');for(const key of ['text','token','api_key','password','secret','authorization'])params.delete(key);params.set(tools[path]?'tool':'view',tools[path]||views[path]);url.pathname=tools[path]?'/workbench':'/reports';url.search=params;url.hash='';}} if (url.origin!==location.origin || url.hash || !['/','/overview','/workbench','/reports','/settings'].includes(url.pathname)) return; event.preventDefault(); history.pushState(null,'',url.pathname+url.search); route(); });
+  document.addEventListener('click', event => { const link=event.target.closest('a[href]'); if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; const url=new URL(link.href,location.href);if(url.origin===location.origin&&canonicalPage()&&url.hash.startsWith('#/')){const [path,query]=url.hash.slice(2).split('?'),tools={check:'check',draft:'draft',examples:'examples',ablation:'ablation'},views={research:'results','research/labels':'labels','research/methods':'methods'};if(tools[path]||views[path]){const params=new URLSearchParams(query||'');for(const key of ['text','token','api_key','password','secret','authorization'])params.delete(key);params.set(tools[path]?'tool':'view',tools[path]||views[path]);url.pathname=tools[path]?'/workbench':'/reports';url.search=params;url.hash='';}} if (url.origin!==location.origin || url.hash || !['/','/overview','/workbench','/reports','/settings'].includes(url.pathname)) return; event.preventDefault(); history.pushState(null,'',url.pathname+url.search); route(); });
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
   // "Skip to content" must not change the route: it moves focus to the current screen's H1
@@ -3666,6 +3638,14 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
   const RUNS = {};
   // runs saved into the page itself, so the file works on its own and for people who can't read the page's store
   const ARCHIVE = (() => { try { return JSON.parse($("#archive").textContent) || {}; } catch (e) { return {}; } })();
+  const studyRun = ARCHIVE.rmw9sfcx9;
+  if (studyRun) {
+    const paired = T.summarize(eligible, studyRun.items, studyRun.meta.conds).paired.no_steps;
+    if (paired?.n) $("#report-summary").textContent = paired.toNeeds + " of " + paired.n +
+      " paired reports shifted to “needs more evidence” after removing TalkBack steps. " +
+      paired.toActionable + " shifted the other way (p = " + paired.p.toFixed(4) +
+      "). Single archived run. No human labels.";
+  }
   for (const id in ARCHIVE) RUNS[id] = { meta: ARCHIVE[id].meta, items: ARCHIVE[id].items, archived: true };
   let currentRun = null;
   let running = false, runCtl = null;
@@ -4387,7 +4367,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
   }
   $('#cue-record-kind').onchange=()=>{$('#cue-record-kind').value==='evaluation'?prepareEvaluation():publishCurrent();};
   $('#import-browser-draft').onclick=()=>{try{let raw;for(const key of ['cuereport_guest_draft_v1','cuereport_guest_report_v1']){raw=sessionStorage.getItem(key)||localStorage.getItem(key);if(raw)break;}if(!raw)throw Error('No previous browser draft found. Local profile and encrypted backups remain available below.');const value=JSON.parse(raw);if(!confirm('Import this browser draft into the current server workspace editor? Existing copies are retained.'))return;window.ProductSurface.restore({version:1,title:value.title,body:value.body});setStatus('#browser-import-status','Imported into this editor. Choose Save current run to upload. Original copy retained.');}catch(error){setStatus('#browser-import-status',error.message);}};
-  window.WorkspaceStore?.register({readCurrent:savedCurrent,readArtifacts(){return $('#cue-record-kind').value==='evaluation'&&savedCurrent()&&evaluationExport?[{name:'evaluation-results.csv',blob:new Blob([evaluationExport.csv],{type:'text/csv;charset=utf-8'})}]:[];},onLogout(){window.ProductSurface.reset({server:true});},restore(saved,files,isCurrent){if(!isCurrent())return;if(saved.payload?.schema!=='cuereport/1')throw Error('Unsupported saved evidence. Export it for review.');if(saved.kind==='evaluation'){const evidence=saved.payload.evaluation;if(!evidence||!Array.isArray(evidence.summary?.rows))throw Error('Invalid evaluation summary. Download it for review.');const box=$('#restored-evaluation');box.replaceChildren(h('h2',null,'Saved evaluation summary'),h('p',null,evidence.scope),h('p',null,'Source run: '+evidence.id+' · App '+saved.payload.versions?.app),...evidence.summary.rows.slice(0,4).map(row=>h('p',null,(T.CONDITIONS[row.cond]?.label||row.cond)+': '+row.n+' schema-validated answers')));box.hidden=false;history.pushState(null,'','/reports');route();return;}window.ProductSurface.restore({version:1,...saved.payload.report});if(!isCurrent())return;if(saved.payload.labels&&typeof saved.payload.labels==='object')localLabels=saved.payload.labels;renderResults();renderLabelView();publishCurrent();}});
+  window.WorkspaceStore?.register({readCurrent:savedCurrent,readArtifacts(){return $('#cue-record-kind').value==='evaluation'&&savedCurrent()&&evaluationExport?[{name:'evaluation-results.csv',blob:new Blob([evaluationExport.csv],{type:'text/csv;charset=utf-8'})}]:[];},onLogout(){window.ProductSurface.reset({server:true});},restore(saved,files,isCurrent){if(!isCurrent())return;if(saved.payload?.schema!=='cuereport/1')throw Error('Unsupported saved evidence. Export it for review.');if(saved.kind==='evaluation'){const evidence=saved.payload.evaluation;if(!evidence||!Array.isArray(evidence.summary?.rows))throw Error('Invalid evaluation summary. Download it for review.');const box=$('#restored-evaluation');box.replaceChildren(h('h2',null,'Saved evaluation summary'),h('p',null,evidence.scope),h('p',null,'Source run: '+evidence.id+' · App '+saved.payload.versions?.app),...evidence.summary.rows.slice(0,4).map(row=>h('p',null,(T.CONDITIONS[row.cond]?.label||row.cond)+': '+row.n+' schema-validated answers')));box.hidden=false;$('#h-saved-reports').focus();return;}window.ProductSurface.restore({version:1,...saved.payload.report});if(!isCurrent())return;if(saved.payload.labels&&typeof saved.payload.labels==='object')localLabels=saved.payload.labels;renderResults();renderLabelView();publishCurrent();}});
   let previousPrincipal=null;
   window.WorkspaceStore?.subscribe(state=>{const principal=state.session?.principal_id;if(!principal)previousPrincipal=null;if(principal&&principal!==previousPrincipal){previousPrincipal=principal;const saved=session.get();if(saved&&!currentReport().body){window.ProductSurface.restore({version:1,...saved},{navigate:false});if(parseHash().path==='ablation')renderAblation(parseHash().params);}}});
   updateCallCount();
