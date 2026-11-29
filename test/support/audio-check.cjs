@@ -85,7 +85,7 @@ async function checkNativeAudio(page) {
   console.log('Actual demo PCM RMS > 0:', await page.evaluate(() => cueProbe.meters[0].signal));
 
   await page.getByRole('navigation', { name: 'Report tools', exact: true })
-    .getByRole('link', { name: 'Ablation', exact: true }).click();
+    .getByRole('link', { name: 'Compare steps', exact: true }).click();
   await page.locator('#ablation-run').click();
   await page.waitForFunction(() => cueProbe.meters[1]?.signal > 0.00001);
   assert.equal(await page.evaluate(() => cueProbe.starts), 2);
