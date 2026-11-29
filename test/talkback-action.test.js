@@ -10,10 +10,10 @@ const root = path.join(__dirname, "..");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "talkback-action-"));
 const eventPath = path.join(dir, "event.json"), outputPath = path.join(dir, "output"), summaryPath = path.join(dir, "summary");
 function run(issue, repository) {
-  fs.writeFileSync(eventPath, JSON.stringify({ issue, repository }));
+  fs.writeFileSync(eventPath, JSON.stringify({ issue: { labels:[{name:"accessibility"}], ...issue }, repository }));
   fs.rmSync(outputPath, { force: true }); fs.rmSync(summaryPath, { force: true });
   return spawnSync(process.execPath, [path.join(root, "scripts/talkback-action.js")], {
-    encoding: "utf8", env: Object.assign({}, process.env, { GITHUB_EVENT_PATH: eventPath, GITHUB_OUTPUT: outputPath, GITHUB_STEP_SUMMARY: summaryPath }),
+    encoding: "utf8", env: Object.assign({}, process.env, { GITHUB_EVENT_PATH: eventPath, GITHUB_OUTPUT: outputPath, GITHUB_STEP_SUMMARY: summaryPath, CUEREPORT_POST_COMMENT:"false" }),
   });
 }
 try {
@@ -38,3 +38,49 @@ try {
   assert.match(fs.readFileSync(outputPath, "utf8"), /^checked=false\nmissing=\ncomposer=$/m);
   console.log("TalkBack action tests passed (hostile issue text, bounded body)");
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+
+const {buildCheck, syncComment} = require("../scripts/talkback-action.js");
+const {loadReports} = require("../scripts/lib.js");
+const {variant} = require("../src/core.js");
+const reports = loadReports();
+const completeReport = reports.find(report => report.id === "WP-20770");
+const noVersionReport = reports.find(report => report.id === "WP-11161");
+const issue = report => ({number: report.number, title:report.title, body:report.body, labels:[{name:"accessibility"}]});
+const complete = buildCheck(issue(completeReport));
+const noSteps = buildCheck({...issue(completeReport), body:variant(completeReport,"no_steps")});
+const noVersion = buildCheck({...issue(noVersionReport), number:complete.number});
+assert.deepStrictEqual(complete.missing, []);
+assert.strictEqual(complete.comment, "");
+assert.deepStrictEqual(noSteps.missing, ["steps","srSteps"]);
+assert.deepStrictEqual(noVersion.missing, ["appVersion"]);
+assert.match(noSteps.comment, /steps, srSteps/);
+assert.match(noVersion.comment, /appVersion/);
+assert.ok(!noSteps.comment.includes(completeReport.title));
+assert.strictEqual(buildCheck({...issue(completeReport),labels:[]}).checked, false);
+assert.strictEqual(buildCheck({...issue(completeReport),labels:[{name:"a11y"}]}, null, "a11y").checked, true);
+
+(async () => {
+  let existing;
+  const events = [];
+  const api = async (path, method = "GET", payload) => {
+    if (method === "GET") {
+      // Ignore an issue participant who copied the marker.
+      return [{id:87, user:{type:"User",login:"participant"}, body:noSteps.comment}, ...(existing ? [existing] : [])];
+    }
+    events.push({path, method});
+    if (method === "DELETE") { existing = null; return null; }
+    existing = {id:21, user:{type:"Bot",login:"github-actions[bot]"}, body:payload.body};
+    return existing;
+  };
+  assert.strictEqual(await syncComment(api, complete), "complete");
+  assert.strictEqual(await syncComment(api, noSteps), "created");
+  assert.strictEqual(await syncComment(api, noSteps), "unchanged");
+  assert.strictEqual(await syncComment(api, noVersion), "updated");
+  assert.strictEqual(await syncComment(api, complete), "removed");
+  assert.deepStrictEqual(events, [
+    {path:"/issues/20770/comments",method:"POST"},
+    {path:"/issues/comments/21",method:"PATCH"},
+    {path:"/issues/comments/21",method:"DELETE"}
+  ]);
+  console.log("Three public comment-builder fixtures and five feedback transitions passed.");
+})().catch(error => { console.error(error); process.exitCode = 1; });

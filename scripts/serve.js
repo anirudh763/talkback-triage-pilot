@@ -6,7 +6,7 @@ const { createServer } = require('node:http');
 const { extname, resolve, sep } = require('node:path');
 
 const root = resolve(__dirname, '../docs');
-const appRoutes = new Set(['/overview', '/workbench', '/reports', '/settings', '/ablation', '/statistics', '/system']);
+const appRoutes = new Set(['/overview', '/workbench', '/reports', '/settings', '/ablation', '/statistics', '/not-found']);
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',

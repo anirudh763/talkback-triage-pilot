@@ -77,7 +77,7 @@ async function checkNativeAudio(page) {
     .getByRole('link', { name: 'Workbench', exact: true }).click();
   await page.locator('#sample-scenario>summary').press('Enter');
   await page.locator('#run-demo').click();
-  await page.locator('#demo-status').filter({ hasText: 'Offline check complete' }).waitFor();
+  await page.locator('#demo-status').filter({ hasText: 'Check complete' }).waitFor();
   assert.deepEqual(await page.evaluate(() => [cueProbe.starts, cueProbe.meters.length, cueProbe.connections]), [1, 1, 2]);
   assert.equal(await page.evaluate(() => CueAudio.cue('demo')), false);
   assert.equal(await page.evaluate(() => CueAudio.cue('typing')), false);
@@ -85,7 +85,7 @@ async function checkNativeAudio(page) {
   console.log('Actual demo PCM RMS > 0:', await page.evaluate(() => cueProbe.meters[0].signal));
 
   await page.getByRole('navigation', { name: 'Report tools', exact: true })
-    .getByRole('link', { name: 'Ablation', exact: true }).click();
+    .getByRole('link', { name: 'Compare steps', exact: true }).click();
   await page.locator('#ablation-run').click();
   await page.waitForFunction(() => cueProbe.meters[1]?.signal > 0.00001);
   assert.equal(await page.evaluate(() => cueProbe.starts), 2);

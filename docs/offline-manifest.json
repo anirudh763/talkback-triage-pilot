@@ -1,19 +1,19 @@
 {
   "app": "cuereport",
   "appVersion": "0.3.0",
-  "version": "45a80ee6c8e7e139",
+  "version": "adb394345ce99c59",
   "files": [
     {
       "path": "index.html",
       "mime": "text/html",
-      "bytes": 549476,
-      "sha256": "ea5b09b55603979c54e41203812047a0bfe095994cb474ebf25fa75d7c2adffb"
+      "bytes": 528762,
+      "sha256": "705f309058f19ed2ac8d6e98e71c5c4b057fa8b831acea83c534bad4275e2601"
     },
     {
       "path": "manifest.webmanifest",
       "mime": "application/manifest+json",
-      "bytes": 672,
-      "sha256": "9c5575ff0afdd133684de37153723c2a3753286e3c4d5bb5e7a6d411f822db90"
+      "bytes": 678,
+      "sha256": "7494a649438ceaf7538a8994a0cbf5777714982d2d2ac5caca489d63deee9b80"
     },
     {
       "path": "icon.svg",

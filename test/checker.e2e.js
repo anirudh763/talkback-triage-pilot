@@ -22,7 +22,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".t
 
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split("?")[0]);
-  const file = path.normalize(path.join(DOCS, url === "/" ? "index.html" : url));
+  const file = path.normalize(path.join(DOCS, ["/","/workbench","/reports","/settings","/overview"].includes(url) ? "index.html" : url));
   if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
   fs.createReadStream(file).pipe(res);
@@ -71,13 +71,13 @@ const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); i
     ok((await page.locator("#tpl mark.add").count()) >= 1, "placeholders are highlighted");
     ok(/of \d found/.test(await page.textContent("#chk-score")), "summary: " + (await page.textContent("#chk-score")));
     ok(/WordPress-Android #\d+|AntennaPod #\d+/.test(await page.textContent("#ex-source")), "source line names the real issue: " + (await page.textContent("#ex-source")));
-    ok(/^#\/check\?report=[A-Z]+-\d+$/.test(await page.evaluate(() => location.hash)), "URL holds the sample: " + (await page.evaluate(() => location.hash)));
+    ok(/^\/workbench\?report=[A-Z]+-\d+$/.test(await page.evaluate(() => location.pathname + location.search + location.hash)), "URL holds the sample: " + (await page.evaluate(() => location.pathname + location.search + location.hash)));
     await page.locator("#btn-review").click(); await page.waitForTimeout(80);
     await page.click("#btn-copy-tpl");
     await page.waitForFunction(() => document.querySelector("#copy-tpl-status").textContent);
     const clip = await page.evaluate(() => navigator.clipboard.readText());
     ok(clip === tpl, "Copy draft copies exactly the template text");
-    await page.goBack(); await page.waitForTimeout(80);
+    ok(await page.evaluate(() => location.pathname === "/workbench" && !location.hash), "draft review keeps the Workbench address");
 
     // a shared sample link opens the same report
     const sampleUrl = await page.evaluate(() => location.href);
@@ -96,7 +96,8 @@ const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); i
     ok((await page.evaluate(() => window.__xss)) === undefined, "pasted HTML is not executed");
     ok((await page.locator("#tpl img, #checklist img, #tpl script, #ex-source img, #preview img, #preview script, #gaps img").count()) === 0, "pasted HTML creates no elements");
     ok((await page.textContent("#tpl")).includes(evil), "pasted HTML is shown as text");
-    ok(await page.evaluate(() => location.hash === "#/check"), "editing drops the sample from the URL");
+    ok(await page.evaluate(() => location.pathname === "/workbench" && !location.search && !location.hash), "editing drops the sample from the URL");
+    await page.locator("#report-options > summary").press("Enter");
     await page.click("#btn-link");
     await page.waitForFunction(() => document.querySelector("#link-status").textContent);
     ok(!page.url().includes("text=") && /Private or edited report/.test(await page.textContent("#link-status")), "private Copy link keeps report contents out of the URL");
@@ -159,12 +160,12 @@ const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); i
     await page.keyboard.press("Tab");
     ok(await page.evaluate(() => document.activeElement.id === "skip"), "keyboard: the first Tab reaches Skip to content");
     await page.keyboard.press("Enter");
-    ok(await page.evaluate(() => document.activeElement.id === "h-check" && location.hash.startsWith("#/check")), "keyboard: Skip to content moves focus to the screen's H1 without changing the route");
+    ok(await page.evaluate(() => document.activeElement.id === "h-check" && location.pathname === "/workbench" && !location.hash), "keyboard: Skip to content moves focus to the screen's H1 without changing the route");
     await page.focus("#skip"); await page.keyboard.press("Tab");
-    ok(await page.evaluate(() => document.activeElement.classList.contains("product-brand")), "keyboard: after the skip link, product navigation comes first");
-    await page.locator("#rail").getByRole("link", { name: "Research" }).click(); await page.waitForTimeout(80);
-    await page.locator("#rail").getByRole("link", { name: "Report", exact: true }).click(); await page.waitForTimeout(80);
-    ok(/^#\/check\?report=/.test(await page.evaluate(() => location.hash)), "returning to the checker keeps its report in the URL");
+    ok(await page.evaluate(() => document.activeElement.classList.contains("wordmark")), "keyboard: after the skip link, product wordmark comes first");
+    await page.locator("#rail").getByRole("link", { name: "Reports", exact:true }).click(); await page.waitForTimeout(80);
+    await page.locator("#rail").getByRole("link", { name: "Workbench", exact: true }).click(); await page.waitForTimeout(80);
+    ok(await page.evaluate(() => location.pathname === "/workbench" && !location.hash && !!document.querySelector("#in-title").value), "returning to Workbench keeps the report");
     // WCAG 2.5.8 target size on every tab. Radio buttons and checkboxes are measured by their label (the click target);
     // the only exception taken is links inside a sentence (the "inline" exception).
     for (const v of ["check", "pilot", "label", "about"]) {
@@ -242,6 +243,7 @@ const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); i
     await page.waitForFunction(() => document.querySelector("#chk-score").textContent.trim() !== "No report.");
     ok((await page.textContent("#ex-source")) === "Custom report.", "typing after Clear updates the source state");
     await page.fill("#in-body", "x".repeat(13000));
+    if (!(await page.locator("#btn-link").isVisible())) await page.locator("#report-options > summary").press("Enter");
     await page.click("#btn-link");
     await page.waitForFunction(() => document.querySelector("#link-status").textContent);
     ok(/Private or edited report/.test(await page.textContent("#link-status")), "too long for a link: says so and suggests copying the draft");
