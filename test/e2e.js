@@ -102,6 +102,8 @@ const server = http.createServer((req, res) => {
     console.log('[owner] no_steps version shows struck/removed text?', await page.locator('#lab-card .report').textContent().then(t => /Steps to reproduce/.test(t)));
     await page.check('input[name=lab-evid][value=needs_more_evidence]'); await page.check('input[name=lab-impact][value=blocks_task]'); await page.click('text=Save and next'); await page.waitForTimeout(80);
     const imp = JSON.stringify({ labels: { 'WP-20770': { impact: 'blocks_task', evidence: 'actionable' }, 'WP-20150': { impact: 'slows_task', evidence: 'actionable' }, 'WP-20770~no_steps': { impact: 'blocks_task', evidence: 'needs_more_evidence' } } });
+    if (await page.isVisible('#btn-import')) throw new Error('rater import controls must be collapsed for a guest rater');
+    await page.click('#combine-raters > summary');
     await page.fill('#imp-name', 'Second rater'); await page.fill('#imp-json', imp); await page.click('#btn-import'); await page.waitForTimeout(150);
     console.log('[owner] import:', await page.textContent('#lab-status'));
     const agreeText = (await page.textContent('#lab-agree')).replace(/\s+/g, ' ');
@@ -121,7 +123,7 @@ const server = http.createServer((req, res) => {
   {
     const ctx = await browser.newContext(); await block(ctx);
     const page = await ctx.newPage(); watch(page, 'label-import');
-    await page.goto(base + 'owner#label'); await page.waitForSelector('#btn-import');
+    await page.goto(base + 'owner#label'); await page.waitForSelector('#btn-import', { state: 'attached' }); await page.click('#combine-raters > summary');
     const label = { impact: 'blocks_task', evidence: 'actionable' };
     const add = async (name, data) => {
       await page.fill('#imp-name', name); await page.fill('#imp-json', JSON.stringify(data));
@@ -275,7 +277,7 @@ const server = http.createServer((req, res) => {
   {
     const ctx=await browser.newContext(),page=await ctx.newPage();watch(page,'stale-label');
     await page.goto(base+'owner#/research/labels');await page.waitForTimeout(200);await page.evaluate(()=>{window.__holdLabel=true;});
-    await page.fill('#imp-name','Private held rater');await page.fill('#imp-json',JSON.stringify({labels:{'WP-20770':{impact:'blocks_task',evidence:'actionable'}}}));
+    await page.click('#combine-raters > summary');await page.fill('#imp-name','Private held rater');await page.fill('#imp-json',JSON.stringify({labels:{'WP-20770':{impact:'blocks_task',evidence:'actionable'}}}));
     await page.click('#btn-import');await page.waitForFunction(()=>typeof window.__releaseLabel==='function');await page.evaluate(()=>ProductSurface.reset());await page.evaluate(()=>__releaseLabel());await page.waitForTimeout(100);
     if(await page.evaluate(()=>[...__S.keys()].some(k=>k.startsWith('labels/imported-'))))errors.push('stale-label: label DB write began after reset');
     if((await page.textContent('#lab-agree')).includes('Private held rater')||(await page.textContent('#lab-status')).includes('Private held rater'))errors.push('stale-label: old rater returned to UI');
