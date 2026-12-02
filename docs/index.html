@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-AErfRFc/rI360oWltOih140EZqSws/pShIBxrbS+aVQ=' 'sha256-4U8laMF5QC7hKf9jy3+I6NPhm78LY3SZJsuLTnCpicg=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-AErfRFc/rI360oWltOih140EZqSws/pShIBxrbS+aVQ=' 'sha256-jGtb4NE6PBkiiyNrfncBm1LCMK7j8jOpnOPm1jIFpXU=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste an Android accessibility bug report and see which details a developer needs are missing: TalkBack steps, app version, device, expected vs. actual. Runs offline in the browser.">
 <meta name="application-name" content="CueReport">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -493,7 +493,7 @@ html:not([data-direct-route]) .direct-report-tools,html[data-direct-route=""] .d
 .canonical-shell .canonical-nav{display:block!important}.canonical-shell .canonical-nav ul{display:grid;gap:4px}
 .canonical-shell .canonical-nav a{white-space:normal;border:0;border-radius:4px;color:var(--fg)}
 .canonical-shell .canonical-nav a[aria-current=page]{background:var(--accent);color:var(--accent-fg)}
-.context-tabs{display:flex;flex-wrap:wrap;gap:8px}.context-tabs a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border-bottom:3px solid transparent;color:var(--fg)}
+.context-tabs{display:flex;flex-wrap:wrap;gap:8px}.context-tabs a{display:flex;align-items:center;white-space:nowrap;min-height:44px;padding:8px 12px;border-bottom:3px solid transparent;color:var(--fg)}
 .context-tabs a[aria-current=page]{border-color:var(--accent);background:var(--accent-subtle);font-weight:700;text-decoration:none}
 .canonical-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0}.canonical-tools label{font-weight:600}.canonical-tools p{flex-basis:100%}
 .canonical-tools select{min-width:0;max-width:100%;min-height:44px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--border-strong);padding:8px}
@@ -3026,10 +3026,10 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     field.addEventListener("input", () => { gapDraft[it.key] = field.value; if (field.value.trim()) { field.removeAttribute("aria-invalid"); $("#" + id + "-err").hidden = true; } });
     const err = h("p", { class: "gap-err", id: id + "-err", hidden: true });
     return h("div", { class: "gap", "data-key": it.key, "data-status": it.status },
-      h("label", { for: id }, h("span", { class: "gap-name" }, g.label), " ", h("span", { class: "gap-state" }, it.status === "partial" ? "Incomplete" : it.status === "optional" ? "Optional" : "Not found")),
+      h("label", { for: id }, h("span", { class: "gap-name", id: id + "-name" }, g.label), " ", h("span", { class: "gap-state" }, it.status === "partial" ? "Incomplete" : it.status === "optional" ? "Optional" : "Not found")),
 
       field, err,
-      h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => addGap(it, field, err, g) }, "Add to report")));
+      h("div", { class: "row" }, h("button", { class: "btn", type: "button", "aria-describedby": id + "-name", onclick: () => addGap(it, field, err, g) }, "Add to report")));
   }
   // Lowercase only the first letter so names such as Android and TalkBack keep their capitals.
   const sentenceCase = (label) => label.charAt(0).toLowerCase() + label.slice(1);

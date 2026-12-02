@@ -43,7 +43,7 @@ html:not([data-direct-route]) .direct-report-tools,html[data-direct-route=""] .d
 .canonical-shell .canonical-nav{display:block!important}.canonical-shell .canonical-nav ul{display:grid;gap:4px}
 .canonical-shell .canonical-nav a{white-space:normal;border:0;border-radius:4px;color:var(--fg)}
 .canonical-shell .canonical-nav a[aria-current=page]{background:var(--accent);color:var(--accent-fg)}
-.context-tabs{display:flex;flex-wrap:wrap;gap:8px}.context-tabs a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border-bottom:3px solid transparent;color:var(--fg)}
+.context-tabs{display:flex;flex-wrap:wrap;gap:8px}.context-tabs a{display:flex;align-items:center;white-space:nowrap;min-height:44px;padding:8px 12px;border-bottom:3px solid transparent;color:var(--fg)}
 .context-tabs a[aria-current=page]{border-color:var(--accent);background:var(--accent-subtle);font-weight:700;text-decoration:none}
 .canonical-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0}.canonical-tools label{font-weight:600}.canonical-tools p{flex-basis:100%}
 .canonical-tools select{min-width:0;max-width:100%;min-height:44px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--border-strong);padding:8px}
