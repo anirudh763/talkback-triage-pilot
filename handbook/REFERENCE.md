@@ -241,7 +241,7 @@ npm run build
 python -m pytest -q test/http_server_regression.py
 ```
 
-Playwright accepts an explicit `CHROME_PATH` override. The canonical suite accepts a `PYTHON` executable override, and both gates accept `CUEREPORT_BASE_URL` for an already-running server. Canonical tests write test data, so use a disposable workspace with persistence enabled. See [server workspaces](proposals/SERVER_WORKSPACES.md) for optional local persistence.
+Playwright accepts an explicit `CHROME_PATH` override. The canonical suite accepts a `PYTHON` executable override, and both gates accept `CUEREPORT_BASE_URL` for an already-running server. Canonical tests write test data, so use a disposable workspace with persistence enabled. See [server workspaces](SERVER_WORKSPACES.md) for optional local persistence.
 
 **Rerun the AI triage with your own API key:**
 
@@ -409,4 +409,4 @@ Sound cues are optional, off each visit, and require a user gesture. Settings pr
 
 ### Private server workspaces
 
-The optional HTTP image adds owned saved runs, source artifacts, durable guest/account sessions and real workspace snapshots. Explicit Save controls uploads; domain checks stay in the browser. See [server configuration, API bounds and recovery](proposals/SERVER_WORKSPACES.md). Static Pages remains usable without these APIs.
+The optional HTTP image adds owned saved runs, source artifacts, durable guest/account sessions and real workspace snapshots. Explicit Save controls uploads; domain checks stay in the browser. See [server configuration, API bounds and recovery](SERVER_WORKSPACES.md). Static Pages remains usable without these APIs.

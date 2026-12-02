@@ -4,7 +4,7 @@
 
 - [Demo walkthrough](DEMO_WALKTHROUGH.md)
 - [Checker, study and contributor reference](REFERENCE.md)
-- [Environment configuration](ENVIRONMENT.md) and [optional local workspaces](proposals/SERVER_WORKSPACES.md)
+- [Environment configuration](ENVIRONMENT.md) and [optional local workspaces](SERVER_WORKSPACES.md)
 - [Encrypted backup](ENCRYPTED_BACKUP.md), [cloud sync](proposals/CLOUD_SYNC.md) and [offline installation](PWA_LAUNCH.md)
 
 ## Research
