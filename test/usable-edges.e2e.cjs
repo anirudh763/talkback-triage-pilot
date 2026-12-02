@@ -86,6 +86,17 @@ const summary = page => page.waitForFunction(() => (document.querySelector('#in-
       assert.match(draft, /- Device: Samsung Galaxy S23\n- Android version: Android 14/);
     });
 
+    await edge('a pasted device line lists the Android version once in the draft', browser, {}, async page => {
+      for (const line of ['Device: Pixel 8, Android 14', 'Device: Pixel 8 (Android 14)']) {
+        await page.goto(base + '/workbench');
+        await page.locator('#btn-clear').click();
+        await page.fill('#in-body', 'TalkBack says Button.\n' + line);
+        await summary(page);
+        const draft = (await page.locator('#tpl').textContent()).split('### Original report')[0];
+        assert.match(draft, /- Device: Pixel 8\n- Android version: Android 14\n/, line);
+      }
+    });
+
     await edge('huge and malformed input stays inert and inside the page', browser, {}, async page => {
       await page.goto(base + '/workbench');
       await page.fill('#in-title', '<img src=x onerror="window.pwned=1">');

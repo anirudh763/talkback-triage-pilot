@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-AErfRFc/rI360oWltOih140EZqSws/pShIBxrbS+aVQ=' 'sha256-Ltfg5gAs85GrIfmE1Ez6Nf379MxhYg/CA6+XZfbVqpo=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-AErfRFc/rI360oWltOih140EZqSws/pShIBxrbS+aVQ=' 'sha256-Yb5jVkW461t44LW2vs/SBvXcp6LuXwC8j29Wz1OiM7Y=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste an Android accessibility bug report and see which details a developer needs are missing: TalkBack steps, app version, device, expected vs. actual. Runs offline in the browser.">
 <meta name="application-name" content="CueReport">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3008,8 +3008,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     steps: { label: "Steps to reproduce", multi: true, example: "1. Open the app\n2. Go to Settings\n3. Swipe right to the Save button", add: (v) => "\n\n### Steps to reproduce\n" + numbered(v) },
     srSteps: { label: "TalkBack steps", multi: true, example: "1. Turn on TalkBack\n2. Swipe right until Save has focus\n3. Double-tap", add: (v) => "\n\n### TalkBack steps\n" + numbered(v) },
     appVersion: { label: "App version", example: "24.8", add: (v) => "\nApp version: " + v },
-    // "Pixel 8, Android 14" becomes two lines so the draft lists the model and the Android version once each.
-    device: { label: "Device and Android version", example: "Pixel 8, Android 14", add: (v) => { const m = v.match(/^(.+?)[\s,;]+(Android\s*\d[\d.]*)$/i); return m ? "\nDevice: " + m[1] + "\nAndroid version: " + m[2] : "\nDevice: " + v; } },
+    device: { label: "Device and Android version", example: "Pixel 8, Android 14", add: (v) => "\nDevice: " + v },
     expectedActual: { label: "Expected and actual behaviour", multi: true, example: "Expected: TalkBack says \"Save, button\".\nActual: TalkBack says \"Button\".", add: (v) => "\n\n" + v },
     where: { label: "Screen or element", example: "Post list > three-dot menu button", add: (v) => "\nScreen: " + v },
     srSettings: { label: "Screen-reader settings", example: "TalkBack 15.0, speech rate 1.5x", add: (v) => "\nTalkBack settings: " + v },
@@ -3036,6 +3035,17 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
   }
   // Lowercase the first letter only of a plain word; names such as TalkBack, VoiceOver, iOS or Android keep their capitals.
   const sentenceCase = (label) => /^[A-Z][a-z]*\b/.test(label) && !/^Android\b/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;
+  // The study checker (src/checker.js, left unchanged) copies a whole "Device: Pixel 8, Android 14" line into the
+  // Device field and lists the Android version again on the next line; the draft keeps the version only once.
+  function withoutRepeats(a) {
+    const s = a.template || [], at = (label) => s.findIndex((x, i) => !x.mark && x.text.endsWith("- " + label + ": ") && s[i + 1] && !s[i + 1].mark);
+    const d = at("Device"), v = at("Android version");
+    if (d < 0 || v < 0) return a;
+    const version = s[v + 1].text.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const model = s[d + 1].text.replace(new RegExp("\\s*[,;(]?\\s*" + version + "\\s*\\)?", "i"), "").trim();
+    if (model && model !== s[d + 1].text) { s[d + 1] = { text: model }; a.text = s.map((x) => x.text).join(""); }
+    return a;
+  }
   function addGap(it, field, err, gap) {
     const v = field.value.trim();
     if (!v) {
@@ -3044,8 +3054,8 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     }
     const body = $("#in-body");
     const added = gap.add(v), text = body.value.replace(/\s+$/, "");
-    // One-line details go after the report's header lines, never after an Expected or Actual paragraph they would join.
-    const head = /^\n[^\n]/.test(added) ? (text.match(/^(?:(?:Report language|Platform): [^\n]*\n)*/) || [""])[0] : null;
+    // One-line details go after the header and earlier detail lines, in the order added, never after an Expected or Actual paragraph they would join.
+    const head = /^\n[^\n]/.test(added) ? (text.match(/^(?:(?:Report language|Platform|App version|Site URL|Device|Screen|TalkBack settings): [^\n]*\n)*/) || [""])[0] : null;
     body.value = head === null ? text + added + "\n" : head + added.slice(1) + "\n" + text.slice(head.length) + "\n";
     delete gapDraft[it.key];
     window.dispatchEvent(new CustomEvent("launch-step", { detail: 1 }));
@@ -3236,7 +3246,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     const previous = lastResult && lastResult.text;
     const inputBytes = new TextEncoder().encode(rep.body).byteLength;
     $("#input-size").textContent = inputBytes >= 51200 ? inputBytes.toLocaleString("en-US") + " bytes. Offline checks cover up to 64,000 characters; provider input is limited to 6,000 characters." : "";
-    const a = (lastResult = PlatformChecks.analyze(rep));
+    const a = (lastResult = withoutRepeats(PlatformChecks.analyze(rep)));
     if (previous !== a.text) invalidateExport();
     if (typeof publishCurrent === "function") publishCurrent();
     $("#checklist").replaceChildren(...a.items.map((it) => h("li", { "data-status": it.status, "data-key": it.key },
