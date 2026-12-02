@@ -383,7 +383,7 @@ The next step is human labels from at least two people working independently. [L
 
 English-pattern checks can miss valid evidence in other languages. Public import requires browser streaming support. You can paste issue text if streaming is unavailable. Browser profiles organize saved work on one device. They use separate credentials from any optional server account.
 
-See [ENCRYPTED_BACKUP.md](ENCRYPTED_BACKUP.md), [CLOUD_SYNC.md](CLOUD_SYNC.md), and [ARCHITECTURE.md](ARCHITECTURE.md) for limits and configuration. Native store distribution, physical-device installation and live hosted cloud sync are separate unverified steps.
+See [ENCRYPTED_BACKUP.md](ENCRYPTED_BACKUP.md), [CLOUD_SYNC.md](proposals/CLOUD_SYNC.md), and [ARCHITECTURE.md](ARCHITECTURE.md) for limits and configuration. Native store distribution, physical-device installation and live hosted cloud sync are separate unverified steps.
 
 Additional reproducible browser checks (after building the canonical source):
 
