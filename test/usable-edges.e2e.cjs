@@ -87,13 +87,18 @@ const summary = page => page.waitForFunction(() => (document.querySelector('#in-
     });
 
     await edge('a pasted device line lists the Android version once in the draft', browser, {}, async page => {
-      for (const line of ['Device: Pixel 8, Android 14', 'Device: Pixel 8 (Android 14)']) {
+      // A version set off at the end of the line is removed; any other line stays as written (the checker keeps 40 characters).
+      const cases = { 'Pixel 8, Android 14': 'Pixel 8', 'Pixel 8 (Android 14)': 'Pixel 8', 'Pixel 8 on Android 14': 'Pixel 8',
+        'Android 14, Pixel 8': 'Android 14, Pixel 8', 'Pixel 8 running Android 14 with One UI': 'Pixel 8 running Android 14 with One UI',
+        'Samsung Galaxy S23, Android 14 (One UI 6.1)': 'Samsung Galaxy S23, Android 14 (One UI 6', 'Pixel 8 Pro, Android 14 QPR2, TalkBack 14.1': 'Pixel 8 Pro, Android 14 QPR2, TalkBack 1' };
+      for (const [line, device] of Object.entries(cases)) {
         await page.goto(base + '/workbench');
         await page.locator('#btn-clear').click();
-        await page.fill('#in-body', 'TalkBack says Button.\n' + line);
+        await page.fill('#in-body', 'TalkBack says Button.\nDevice: ' + line);
         await summary(page);
         const draft = (await page.locator('#tpl').textContent()).split('### Original report')[0];
-        assert.match(draft, /- Device: Pixel 8\n- Android version: Android 14\n/, line);
+        assert.equal(draft.match(/- Device: ([^\n]*)\n/)[1], device, line);
+        assert.match(draft, /- Android version: Android 14\n/, line);
       }
     });
 

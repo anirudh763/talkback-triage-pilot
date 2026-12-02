@@ -882,7 +882,8 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
     const d = at("Device"), v = at("Android version");
     if (d < 0 || v < 0) return a;
     const version = s[v + 1].text.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const model = s[d + 1].text.replace(new RegExp("\\s*[,;(]?\\s*" + version + "\\s*\\)?", "i"), "").trim();
+    // Only a version set off at the very end (", Android 14", " (Android 14)", " on Android 14") is removed; any other line is left as written.
+    const model = s[d + 1].text.replace(new RegExp("(?:\\s*[,;]\\s*" + version + "|\\s*\\(\\s*" + version + "\\s*\\)|\\s+on\\s+" + version + ")\\s*$", "i"), "").trim();
     if (model && model !== s[d + 1].text) { s[d + 1] = { text: model }; a.text = s.map((x) => x.text).join(""); }
     return a;
   }
