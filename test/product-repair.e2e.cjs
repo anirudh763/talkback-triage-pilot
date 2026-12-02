@@ -136,8 +136,8 @@ await check('GitHub issue-form import round-trips every edited field to Markdown
     const section = name => markdown.split('### ' + name + '\n')[1].split('\n\n### ')[0];
     assert.equal(section('Summary'), issue.title + ' (edited)');
     assert.equal(section('Where in the app'), location);
-    assert.match(section('Environment'), /- App version: 9\.9\.9\n- Device: Pixel 8\n- Android version: Android 14\n/);
-    assert.match(section('Steps to reproduce'), /Open the app\n.*Swipe right to the Play button/s);
+    assert.equal(section('Environment'), '- App version: 9.9.9\n- Device: Pixel 8\n- Android version: Android 14\n- Screen reader: TalkBack\n- Screen-reader settings: [ADD IF RELEVANT: speech rate, verbosity, font or display size]');
+    assert.equal(section('Steps to reproduce'), '1. Open the app\n2. Swipe right to the Play button');
     assert.equal(section('Expected behavior'), 'TalkBack says "Play, button".');
     assert.ok(section('Actual behavior').startsWith('TalkBack says "Button".'));
     const original = section('Original report').replace(/\n$/, '').split('\n').map(line => line === '>' ? '' : line.replace(/^> /, '')).join('\n');

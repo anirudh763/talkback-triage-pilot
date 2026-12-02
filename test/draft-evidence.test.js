@@ -26,9 +26,11 @@ assert.ok(inferred.items.find(item => item.key === 'where').found.endsWith('…'
 // GitHub issue forms put the value on its own line under a "### Location" heading. A re-imported draft uses "### Where in the app".
 const formLocation = 'Inbox > Episode «Café 東京» row > `Play` button (second from left), only in landscape';
 for (const heading of ['### Location', '### Where in the app', '**Screen or element**']) {
- const form = C.analyze({title:'Synthetic form report',body:'### Steps to reproduce\n1. Open the app\n\n'+heading+'\n\n'+formLocation+'\n\n### Expected behavior\nPlay is announced'});
+ const form = C.analyze({title:'Synthetic form report',body:'### Steps to reproduce\n1. Go to the Settings screen\n\n'+heading+'\n\n'+formLocation+'\n\n### Expected behavior\nPlay is announced'});
  assert.ok(form.text.includes('### Where in the app\n'+formLocation+'\n\n### Steps to reproduce'), heading+'\n'+form.text);
 }
 const sentence = C.analyze({title:'t',body:'I go to Settings > Playback and then nothing happens.'});
 assert.equal(sentence.text.split('### Where in the app\n')[1].split('\n')[0], 'Settings > Playback');
-console.log('Draft evidence: 11 fixtures passed');
+const unfilled = C.analyze({title:'t',body:'### Where in the app\n[ADD: screen and element, e.g. Post list > three-dot menu button]\n\n### Steps to reproduce\n1. Open the app'});
+assert.ok(!unfilled.text.split('### Where in the app\n')[1].startsWith('[ADD: screen and element, e.g. Post list > three-dot menu button]\n\n### Steps'), 'A re-imported placeholder is not a location');
+console.log('Draft evidence: 12 fixtures passed');

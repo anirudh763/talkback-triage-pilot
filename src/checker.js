@@ -75,15 +75,22 @@
   // "to the Post list screen" -> "Post list screen"; a bare "the button" names nothing and is rejected
   const LEAD = /^(?:(?:on|in|to|from|of|and|or|that|this|which|is|it|its|s|read|reads|open|opens|opening|go(?:es)? to|navigate to|switch to|select|tap(?: on)?|the|a|an)\s+)+/i;
   const cleanWhere = (v) => v.replace(LEAD, "").trim();
-  // GitHub issue forms write "### Location", a blank line, then the value. When a match sits on that value line,
-  // the draft keeps the whole line. String operations only, so recognition and its timing are unchanged.
+  // GitHub issue forms write "### Location", a blank line, then the value. When a location is recognised, the
+  // draft keeps that whole value line. String operations only, so recognition and its timing are unchanged.
   const LOCATION_HEADINGS = new Set(["location", "where", "where in the app", "screen", "element", "screen or element", "screen and element"]);
-  function headedLocation(text, index) {
-    const start = text.lastIndexOf("\n", index) + 1, end = text.indexOf("\n", index);
-    const above = text.slice(0, start).trimEnd(), headLine = above.slice(above.lastIndexOf("\n") + 1).trim();
-    const isHeading = headLine.startsWith("#") || (headLine.startsWith("**") && headLine.replace(/:$/, "").endsWith("**"));
-    const label = headLine.replace(/^#+/, "").split("*").join("").replace(/:$/, "").trim().toLowerCase();
-    return isHeading && LOCATION_HEADINGS.has(label) ? text.slice(start, end < 0 ? undefined : end).trim() : null;
+  function headedLocation(text) {
+    const lines = text.split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      const isHeading = line.startsWith("#") || (line.startsWith("**") && line.replace(/:$/, "").endsWith("**"));
+      if (!isHeading || !LOCATION_HEADINGS.has(line.replace(/^#+/, "").split("*").join("").replace(/:$/, "").trim().toLowerCase())) continue;
+      let j = i + 1;
+      while (j < lines.length && !lines[j].trim()) j++;
+      const value = j < lines.length ? lines[j].trim() : "";
+      // an unfilled CueReport draft placeholder or another heading is not a location
+      if (value && !value.startsWith("[ADD") && !value.startsWith("#")) return value;
+    }
+    return null;
   }
   const namesSomething = (v) => /\S\s+\S|>/.test(cleanWhere(v));
   const SR_CASE = (v) => (/^talk ?back$/i.test(v) ? "TalkBack" : v);
@@ -262,7 +269,7 @@
         const preview = cleanWhere(value);
         const tail = match.groups?.locationTail;
         // Keep the existing recognition and checklist excerpt. The draft uses the full evidence.
-        const text = tail === undefined ? headedLocation(all, match.index) || preview : (match[1] + tail).trim();
+        const text = tail === undefined ? headedLocation(all) || preview : (match[1] + tail).trim();
         return {preview, text};
       });
       if (location) break;
