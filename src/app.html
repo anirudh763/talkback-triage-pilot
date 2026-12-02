@@ -1100,6 +1100,7 @@ steps:
   }
   let inputTimer = null;
   ["#in-title", "#in-body"].forEach((s) => $(s).addEventListener("input", () => {
+    $("#compare-current").href = addressFor("ablation");
     invalidateExport();
     if (importController) stopIssueImport("Import cancelled because the report changed.");
     clearTimeout(inputTimer); inputTimer = setTimeout(() => updateChecklist(false), 150);
@@ -1123,10 +1124,13 @@ steps:
     try {
       if(ticket!==ownershipEpoch)return;
       if (!loadExample("WP-20770")) throw Error();
+      $("#compare-current").href = addressFor("ablation");
       if ($("#demo-scenario").value === "missing") {
         $("#in-body").value = T.variant(BY_ID[shownId], "no_steps"); shownId = null; exSel.value = "";
         $("#ex-source").replaceChildren(h("a", { href: gh(BY_ID["WP-20770"]), target: "_blank", rel: "noopener" }, "WordPress #20770"), " · Derived sample: steps removed");
         setRouteState("check"); updateChecklist(true);
+        // This report has no steps left to remove, so Compare shows the public original beside it.
+        $("#compare-current").href = addressFor("ablation", new URLSearchParams({report: "WP-20770"}));
       }
       sound("demo"); status.textContent = "Check complete. " + lastResult.summary.present + " of " + lastResult.summary.required + " required details found. Compare to inspect the effect of removing steps.";
     } catch { sound("validation-error");status.textContent = "Sample could not be loaded. Retry Run Interactive Demo or paste a report."; }
