@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-iUGgeJ/dPycT9i6K7cqgqITyZydIVn782UwUKZOc4W0=' 'sha256-O+rnDN2Ld3HlNKMbIL9fmT3zNLyNHeFNEVWd1WmZMco=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-yEWrhmWCQbP2/MdoiONT/MADkx2+KVUm7VtqUF/d01Q=' 'sha256-Q1iPLf7zHAgRcTAG/XQwVcHJqaEIGae4WvVmfwi7hCU=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste an Android accessibility bug report and see which details a developer needs are missing: TalkBack steps, app version, device, expected vs. actual. Runs offline in the browser.">
 <meta name="application-name" content="CueReport">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1723,9 +1723,9 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
   // GitHub issue forms write "### Location", a blank line, then the value. When a location is recognised, the
   // draft keeps that whole value line. String operations only, so recognition and its timing are unchanged.
   const LOCATION_HEADINGS = new Set(["location", "where", "where in the app", "screen", "element", "screen or element", "screen and element"]);
-  // A form field named for the location is trusted as written. A bare "Where", "Screen" or "Element" heading is
-  // used only when its value contains the recognised location, so a device under "### Screen" or stray text under
-  // "### Where" never replaces it.
+  // A form field named for the location is used when the checker's own location rules recognise its value. A bare
+  // "Where", "Screen" or "Element" heading is used only when its value contains the recognised location. Either way a
+  // device line, checkbox, quote, image, code or "see above" never replaces the recognised location.
   const FORM_LOCATION = new Set(["location", "where in the app", "screen or element", "screen and element"]);
   function headedLocation(text, preview) {
     const want = (preview || "").toLowerCase();
@@ -1737,13 +1737,17 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
       if (!isHeading || !LOCATION_HEADINGS.has(name)) continue;
       let j = i + 1;
       while (j < lines.length && !lines[j].trim()) j++;
-      const value = j < lines.length ? lines[j].trim().replace(/^(?:[-*+]|\d+[.)])\s+/, "") : "";
-      // an unfilled CueReport draft placeholder, another heading or a code fence is not a location
-      if (value && !value.startsWith("[ADD") && !value.startsWith("#") && !value.startsWith("```") && (FORM_LOCATION.has(name) || (want && value.toLowerCase().includes(want)))) return value;
+      if (j >= lines.length || /^(?: {4}|\t)/.test(lines[j])) continue; // indented code
+      const value = lines[j].trim().replace(/^(?:[-*+]|\d+[.)])\s+/, "");
+      // a placeholder, checkbox, link, heading, quote, image or code fence is not a location
+      if (!value || /^(?:\[|#|>|!|```|~~~)/.test(value)) continue;
+      if ((FORM_LOCATION.has(name) && recognisedLocation(value)) || (want && value.toLowerCase().includes(want))) return value;
     }
     return null;
   }
   const namesSomething = (v) => /\S\s+\S|>/.test(cleanWhere(v));
+  const whereAccepts = (w) => (w.named ? (value) => !NOT_A_SCREEN.test(value.replace(/["“”]/g, "").trim()) : namesSomething);
+  const recognisedLocation = (v) => WHERE.some((w) => firstOfAll([w.re], v, whereAccepts(w)) !== null);
   const SR_CASE = (v) => (/^talk ?back$/i.test(v) ? "TalkBack" : v);
   // "Android version: 14" -> "Android 14", so the rewrite does not print the label twice
   const androidLabel = (v) => { if (!v) return v; v = v.replace(/^android\s+(?:os\s+)?version[\s*_:=]*/i, ""); return /^\d/.test(v) ? "Android " + v : v; };
@@ -1915,8 +1919,7 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
     // 6. the screen or element
     let location = null;
     for (const w of WHERE) {
-      const accepts = w.named ? (value) => !NOT_A_SCREEN.test(value.replace(/["“”]/g, "").trim()) : namesSomething;
-      location = firstOfAll([w.re], all, accepts, (match, value) => {
+      location = firstOfAll([w.re], all, whereAccepts(w), (match, value) => {
         const preview = cleanWhere(value);
         const tail = match.groups?.locationTail;
         // Keep the existing recognition and checklist excerpt. The draft uses the full evidence.
@@ -2681,7 +2684,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
 
   // ---------- routes ----------
   const APPNAME = "CueReport";
-  const SOURCE_VERSIONS = {"app":"0.3.0","checker":"1270e1e8d03d871219684d37f3429bb5a59bb818960ea7aecb5a4e5a52ff80ef","method":"7a47c267f7fee5f124ad72b7ea7d652119b967797f9dbd7a1b932317b0e595d1","dataset":"b9ef33553c22186254443e1ffb098d8565d337363c952d1ae3f526e7c34bdf2a"};
+  const SOURCE_VERSIONS = {"app":"0.3.0","checker":"c900af05bb54ea4a822e248b6220a6e0cdb3ecb05a3874683b4cad30f69abcf6","method":"7a47c267f7fee5f124ad72b7ea7d652119b967797f9dbd7a1b932317b0e595d1","dataset":"b9ef33553c22186254443e1ffb098d8565d337363c952d1ae3f526e7c34bdf2a"};
   const PROMPT_SHA256 = "a94a4cd581620e75b2011240dfe12295df6ee0b04247df028966ed80a7d71928";
   const isServer = () => !!window.WorkspaceStore?.state.enabled;
   const hasDiagnostics = document.querySelector('meta[name="cuereport-local-runtime"]') !== null;

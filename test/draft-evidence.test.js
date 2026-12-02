@@ -39,4 +39,11 @@ assert.ok(!whereOf('Go to the Post list screen and tap Share.\n\n### Screen\nPix
 assert.ok(!whereOf('Go to the Post list screen and tap Share.\n\n### Where\n```\nlog\n```').startsWith('```'), 'a code fence is not the location');
 assert.ok(!whereOf('Tap the Play button on an episode.\n\n### Steps\n### Where\nI tapped around a lot').includes('tapped around'), 'unrelated text under a Where heading is not the location');
 assert.ok(!whereOf('### Location\n\n- Inbox > Play button\n').startsWith('- '), 'a list bullet is not part of the location');
-console.log('Draft evidence: 16 fixtures passed');
+// A location form field is used only when its value is itself recognised as a location.
+const step = 'Go to the Post list screen and tap Share.\n\n';
+for (const junk of ['- [ ] I searched existing issues', '~~~\nlog\n~~~', 'see above', '    E/AndroidRuntime: FATAL', '> Pixel 8', '![shot](https://example.invalid/y.png)', 'Pixel 8, Android 14']) {
+ for (const heading of ['### Location', '**Screen or element**']) {
+  assert.equal(whereOf(step+heading+'\n\n'+junk+'\n'), 'Post list screen', heading+' / '+junk);
+ }
+}
+console.log('Draft evidence: 30 fixtures passed');

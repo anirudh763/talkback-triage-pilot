@@ -78,9 +78,9 @@
   // GitHub issue forms write "### Location", a blank line, then the value. When a location is recognised, the
   // draft keeps that whole value line. String operations only, so recognition and its timing are unchanged.
   const LOCATION_HEADINGS = new Set(["location", "where", "where in the app", "screen", "element", "screen or element", "screen and element"]);
-  // A form field named for the location is trusted as written. A bare "Where", "Screen" or "Element" heading is
-  // used only when its value contains the recognised location, so a device under "### Screen" or stray text under
-  // "### Where" never replaces it.
+  // A form field named for the location is used when the checker's own location rules recognise its value. A bare
+  // "Where", "Screen" or "Element" heading is used only when its value contains the recognised location. Either way a
+  // device line, checkbox, quote, image, code or "see above" never replaces the recognised location.
   const FORM_LOCATION = new Set(["location", "where in the app", "screen or element", "screen and element"]);
   function headedLocation(text, preview) {
     const want = (preview || "").toLowerCase();
@@ -92,13 +92,17 @@
       if (!isHeading || !LOCATION_HEADINGS.has(name)) continue;
       let j = i + 1;
       while (j < lines.length && !lines[j].trim()) j++;
-      const value = j < lines.length ? lines[j].trim().replace(/^(?:[-*+]|\d+[.)])\s+/, "") : "";
-      // an unfilled CueReport draft placeholder, another heading or a code fence is not a location
-      if (value && !value.startsWith("[ADD") && !value.startsWith("#") && !value.startsWith("```") && (FORM_LOCATION.has(name) || (want && value.toLowerCase().includes(want)))) return value;
+      if (j >= lines.length || /^(?: {4}|\t)/.test(lines[j])) continue; // indented code
+      const value = lines[j].trim().replace(/^(?:[-*+]|\d+[.)])\s+/, "");
+      // a placeholder, checkbox, link, heading, quote, image or code fence is not a location
+      if (!value || /^(?:\[|#|>|!|```|~~~)/.test(value)) continue;
+      if ((FORM_LOCATION.has(name) && recognisedLocation(value)) || (want && value.toLowerCase().includes(want))) return value;
     }
     return null;
   }
   const namesSomething = (v) => /\S\s+\S|>/.test(cleanWhere(v));
+  const whereAccepts = (w) => (w.named ? (value) => !NOT_A_SCREEN.test(value.replace(/["“”]/g, "").trim()) : namesSomething);
+  const recognisedLocation = (v) => WHERE.some((w) => firstOfAll([w.re], v, whereAccepts(w)) !== null);
   const SR_CASE = (v) => (/^talk ?back$/i.test(v) ? "TalkBack" : v);
   // "Android version: 14" -> "Android 14", so the rewrite does not print the label twice
   const androidLabel = (v) => { if (!v) return v; v = v.replace(/^android\s+(?:os\s+)?version[\s*_:=]*/i, ""); return /^\d/.test(v) ? "Android " + v : v; };
@@ -270,8 +274,7 @@
     // 6. the screen or element
     let location = null;
     for (const w of WHERE) {
-      const accepts = w.named ? (value) => !NOT_A_SCREEN.test(value.replace(/["“”]/g, "").trim()) : namesSomething;
-      location = firstOfAll([w.re], all, accepts, (match, value) => {
+      location = firstOfAll([w.re], all, whereAccepts(w), (match, value) => {
         const preview = cleanWhere(value);
         const tail = match.groups?.locationTail;
         // Keep the existing recognition and checklist excerpt. The draft uses the full evidence.
