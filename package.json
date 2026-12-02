@@ -33,6 +33,7 @@
     "test:repair": "node test/product-repair.e2e.cjs",
     "test:audio": "node --test test/audio.test.cjs",
     "test:canonical": "node test/canonical.e2e.cjs",
+    "test:live": "node test/smoke-live.cjs",
     "test:private-crypto": "node test/private-crypto.e2e.cjs"
   },
   "devDependencies": {
