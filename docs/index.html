@@ -108,7 +108,7 @@ p { margin: 0; }
 .main-col { min-width: 0; display: flex; flex-direction: column; }
 .loc { min-height: 52px; width: 100%; max-width: 1440px; margin: 0 auto; padding: 8px var(--s5); display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
 .menu-btn { display: none; }
-.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 6px; font-size: .8125rem; color: var(--fg-muted); }
+.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: .8125rem; color: var(--fg-muted); }
 .crumbs li + li::before { content: "/"; margin-right: 6px; color: var(--fg-muted); }
 .crumbs a { display: inline-flex; align-items: center; min-height: var(--target); color: var(--fg-muted); }
 .crumbs [aria-current="page"] { color: var(--fg); }
@@ -339,7 +339,8 @@ label.row select { flex: 1 1 auto; min-width: 0; }
 .document-sheet .box-header, .document-sheet .box-body { padding: 12px; }
 .document-column { gap: 12px; }
 #draft-box { box-shadow: none; }
-@media (min-width: 1000px) { .loc { min-height: 32px; padding: 2px 16px; } }
+/* The rail wordmark already links home on wide screens; the breadcrumb row is for the phone header. */
+@media (min-width: 1000px) { .loc { display: none; } }
 @media (max-width: 75rem) { .check-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 
 .report-disclosures{display:flex;flex-wrap:wrap;gap:8px;position:relative}.report-disclosures>details{min-width:0;max-width:100%;margin:0;border:1px solid var(--border);border-radius:6px;padding:8px;min-height:44px}.report-disclosures summary{cursor:pointer}.report-disclosures>details[open]{flex-basis:100%;background:var(--bg)}.check-grid{align-items:start}.document-sheet textarea{min-height:260px}
