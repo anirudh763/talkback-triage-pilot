@@ -314,13 +314,16 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
         <div class="row">
           <button class="btn" id="btn-copy-labels">Copy my labels</button>
         </div>
-        <label class="field" for="imp-name">Rater name
-          <input type="text" id="imp-name" autocomplete="off" maxlength="80">
-        </label>
-        <label class="field" for="imp-json">Label JSON
-          <textarea id="imp-json" style="min-height:90px"></textarea>
-        </label>
-        <div class="row"><button class="btn" id="btn-import">Add rater</button></div>
+        <details id="combine-raters" class="stack">
+          <summary>Combine raters</summary>
+          <label class="field" for="imp-name">Rater name
+            <input type="text" id="imp-name" autocomplete="off" maxlength="80">
+          </label>
+          <label class="field" for="imp-json">Label JSON
+            <textarea id="imp-json" style="min-height:90px"></textarea>
+          </label>
+          <div class="row"><button class="btn" id="btn-import">Add rater</button></div>
+        </details>
         <p class="status" id="lab-status" role="status" aria-live="polite"></p>
       </div>
     </div>

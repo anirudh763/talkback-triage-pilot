@@ -7,7 +7,9 @@ const { createStaticServer } = require('../scripts/serve.js');
 const {chromium} = require('playwright');
 const T=require('../src/core.js'), Checker=require('../src/platform-checks.js');
 const {loadReports}=require('../scripts/lib.js');
-const publicSample=loadReports().find(r=>r.id==='WP-20770');
+const publicReports = loadReports();
+const publicSample = publicReports.find(report => report.id === 'WP-20770');
+const locationSample = publicReports.find(report => report.id === 'AP-7139');
 const evidence=process.env.EVIDENCE_DIR||path.join(__dirname,'../artifacts/verification/browser-tests/repair');
 fs.mkdirSync(evidence,{recursive:true});
 (async () => {
@@ -59,6 +61,41 @@ await check('public sample copy reproduces immutable report; edits disable publi
     const download = page.waitForEvent('download');
     await page.locator('#btn-dl-tpl').click();
     assert.equal(fs.readFileSync(await (await download).path(), 'utf8'), await page.textContent('#tpl'));
+  } finally {
+    await context.close();
+  }
+});
+await check('GitHub issue repair keeps the full location in the Markdown download', async () => {
+  const context = await browser.newContext({ acceptDownloads: true });
+  const page = await context.newPage();
+  const location = 'Episode screen > Show notes > links, with dynamic colors enabled in Preferences.';
+  try {
+    await page.route('https://api.github.com/repos/AntennaPod/AntennaPod/issues/7139', route =>
+      route.fulfill({ json: { title: locationSample.title, body: locationSample.body } }));
+    await page.goto(base + '/workbench');
+    await page.locator('#report-options > summary').press('Enter');
+    await page.getByText('Import a public GitHub issue', { exact: true }).press('Enter');
+    await page.getByLabel('Public issue URL').fill('https://github.com/AntennaPod/AntennaPod/issues/7139');
+    await page.getByRole('button', { name: 'Import issue', exact: true }).press('Enter');
+    await page.locator('#import-status').filter({ hasText: 'Issue imported.' }).waitFor();
+    const checks = page.locator('#chk-score');
+    await checks.filter({ hasText: '4 of 5 found' }).waitFor();
+    await page.getByLabel('Screen or element Not found').fill(location);
+    await page.getByRole('button', { name: 'Add to report', exact: true }).press('Enter');
+    await checks.filter({ hasText: '5 of 5 found' }).waitFor();
+    await page.getByRole('button', { name: 'Go to draft', exact: true }).press('Enter');
+    const status = page.locator('#copy-tpl-status');
+    assert.equal(await status.getAttribute('role'), 'status');
+    assert.notEqual(await status.evaluate(node => getComputedStyle(node).display), 'none',
+      'The status must be available before the download adds its first message.');
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download Markdown', exact: true }).press('Enter'),
+    ]);
+    const markdown = fs.readFileSync(await download.path(), 'utf8');
+    await status.filter({ hasText: 'Draft downloaded as talkback-report-draft.md.' }).waitFor();
+    assert.equal(markdown, await page.textContent('#tpl'));
+    assert.equal(markdown.split('### Where in the app\n')[1].split('\n')[0], location);
   } finally {
     await context.close();
   }

@@ -2,7 +2,7 @@
 
 **Proposal, not deployed**
 
-The optional [private server workspace](../SERVER_WORKSPACES.md) and [unconfigured reference connector](../CLOUD_SYNC.md) are documented separately. Future hosted accounts, team permissions and deployment remain proposals.
+The optional [private server workspace](../SERVER_WORKSPACES.md) and [unconfigured reference connector](CLOUD_SYNC.md) are documented separately. Future hosted accounts, team permissions and deployment remain proposals.
 
 The proposed QA workflow is:
 
