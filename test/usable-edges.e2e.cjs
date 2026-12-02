@@ -56,7 +56,7 @@ const summary = page => page.waitForFunction(() => /found|No report/.test(docume
       assert.equal(await page.evaluate(() => window.pwned), undefined);
       assert.equal(await page.locator('#preview img, #preview script, #gaps img').count(), 0);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      assert.match(await page.locator('#input-size').textContent(), /\S/);
+      assert.match(await page.locator('#chk-score').textContent(), /of [0-9]+ found/);
     });
 
     await edge('unknown and old addresses land somewhere useful', browser, {}, async page => {
