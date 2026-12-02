@@ -78,7 +78,7 @@ flowchart LR
 
 - **Binds:** `sessionStorage`, `localStorage`, the server workspace.
 - **Prevents:** one tab overwriting another, or old drafts reappearing without the user asking.
-- **Rule:** the working draft lives in the tab (`sessionStorage`). Named saves, profiles, theme and sound settings live in `localStorage` under keys prefixed `cuereport_` or `cuereport:`. Server records exist only through `WorkspaceStore` on a server host. Moving text between scopes is an explicit user action that keeps the source copy.
+- **Rule:** the working draft lives in the tab (`sessionStorage`). Named saves, profiles, theme and sound settings live in `localStorage` under keys prefixed `cuereport_` or `cuereport:`. Two older keys remain without that prefix: saved runs (`tbt-runs`) and older guest labels (`tbt-labels`, read and merged into `cuereport_guest_labels_v2`). Both go through `store`, so with a profile active they sit under `cuereport_profiles_v1:<id>:`; they are not renamed, because a rename would need a migration and a test of its own. Server records exist only through `WorkspaceStore` on a server host. Moving text between scopes is an explicit user action that keeps the source copy.
 
 ### AD-7 — One visual system and one primary action per screen [ADOPTED]
 
@@ -99,7 +99,7 @@ flowchart LR
 | Element IDs | Existing IDs are part of the test contract; rename only with the tests that use them. |
 | Status messages | One `role="status"` element per area, set through `setStatus`; sentence case that keeps proper nouns such as Android and TalkBack. |
 | Errors | Name the field and the fix; focus the field; keep the user's text. |
-| Accessibility | Native controls, visible labels, 44 px targets, H1 focus on route change. Automated axe results are not a screen-reader study. |
+| Accessibility | Native controls, visible labels, 44 px targets for every control that stands on its own (links inside a sentence keep the line height; `test/usable.e2e.cjs` measures this), H1 focus on route change. Automated axe results are not a screen-reader study. |
 | Tests | Each bug fix gets a test that fails first. Assertions are never loosened; changed assertions are listed in the PR. |
 
 ## Stack
