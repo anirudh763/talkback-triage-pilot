@@ -36,7 +36,7 @@ async function crawl(browser, base, width, theme, links) {
       // A button stretched across a wide card reads as a banner, not an action.
       const stretched = innerWidth >= 1000 ? [...document.querySelectorAll('.screen:not([hidden]) button')].filter(visible).filter(b => b.getBoundingClientRect().width > 400).map(name) : [];
       const wrappedTabs = [...document.querySelectorAll('.context-tabs a')].filter(visible).filter(a => a.getBoundingClientRect().height > 48).map(name);
-      // AD-7: a control that stands on its own (no sentence text around it) is at least 44 px tall; links inside a sentence are exempt.
+      // Spine conventions, Accessibility: a control that stands on its own (no sentence text around it) is at least 44 px tall; links inside a sentence are exempt.
       const inSentence = el => [...el.parentElement.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
       const smallTargets = [...document.querySelectorAll('a[href], button, summary, select, input:not([type=hidden])')].filter(visible).filter(el => !inSentence(el) && el.getBoundingClientRect().height < 44).map(el => name(el) + ' ' + Math.round(el.getBoundingClientRect().height) + 'px');
       const tabRows = new Set([...document.querySelectorAll('.context-tabs a')].filter(visible).map(a => Math.round(a.getBoundingClientRect().top))).size;
