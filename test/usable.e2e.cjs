@@ -105,7 +105,7 @@ async function walk(browser, base, width) {
     await page.waitForFunction(k => !document.querySelector('#gap-' + k), key);
     const status = await page.locator('#gap-status').textContent();
     check(/^Added |All required/.test(status), `${at}: adding ${key} said "${status}"`);
-    if (/Android/.test(label)) check(!/android/.test(status), `${at}: status lowercases Android: "${status}"`);
+    for (const name of label.match(/\b(?:Android|[A-Za-z]*[a-z][A-Z]\w*)\b/g) || []) check(status.includes(name), `${at}: status changes the name ${name}: "${status}"`);
   }
   assert.equal(await page.locator('#chk-score').textContent(), '6 of 6 found', `${at}: report is not complete after adding details`);
   assert.equal(await focused(), 'btn-review', `${at}: focus does not move to Go to draft`);

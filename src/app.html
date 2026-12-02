@@ -870,8 +870,8 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
       field, err,
       h("div", { class: "row" }, h("button", { class: "btn", type: "button", "aria-describedby": id + "-name", onclick: () => addGap(it, field, err, g) }, "Add to report")));
   }
-  // Lowercase only the first letter so names such as Android and TalkBack keep their capitals.
-  const sentenceCase = (label) => label.charAt(0).toLowerCase() + label.slice(1);
+  // Lowercase the first letter only of a plain word; names such as TalkBack, VoiceOver, iOS or Android keep their capitals.
+  const sentenceCase = (label) => /^[A-Z][a-z]*\b/.test(label) && !/^Android\b/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;
   function addGap(it, field, err, gap) {
     const v = field.value.trim();
     if (!v) {

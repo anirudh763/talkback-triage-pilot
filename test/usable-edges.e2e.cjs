@@ -23,7 +23,8 @@ async function edge(name, browser, options, run) {
     await context.close();
   }
 }
-const summary = page => page.waitForFunction(() => /found|No report/.test(document.querySelector('#chk-score').textContent));
+// The summary updates 700 ms after typing; wait for the one that matches the current text, not the one left from Clear.
+const summary = page => page.waitForFunction(() => (document.querySelector('#in-body').value.trim() ? /found/ : /No report/).test(document.querySelector('#chk-score').textContent));
 
 (async () => {
   const server = createStaticServer();
@@ -46,6 +47,18 @@ const summary = page => page.waitForFunction(() => /found|No report/.test(docume
       const input = field.replace(/-name$/, '');
       assert.equal(await page.locator('#' + input).getAttribute('aria-invalid'), 'true');
       assert.equal(await page.evaluate(() => document.activeElement.id), input);
+    });
+
+    await edge('gap wording keeps names such as TalkBack', browser, { viewport: { width: 390, height: 844 } }, async page => {
+      await page.goto(base + '/workbench');
+      await page.locator('#btn-clear').click();
+      await page.fill('#in-body', 'when i use talkback the checkout button just says button');
+      await summary(page);
+      await page.locator('#gaps .gap[data-key="srSteps"] button').click();
+      assert.equal(await page.locator('#gap-srSteps-err').textContent(), 'Enter TalkBack steps.');
+      await page.fill('#gap-srSteps', 'Turn on TalkBack\nSwipe right to Checkout');
+      await page.locator('#gaps .gap[data-key="srSteps"] button').click();
+      assert.equal(await page.locator('#gap-status').textContent(), 'Added TalkBack steps.');
     });
 
     await edge('huge and malformed input stays inert and inside the page', browser, {}, async page => {
