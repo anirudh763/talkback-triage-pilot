@@ -33,4 +33,10 @@ const sentence = C.analyze({title:'t',body:'I go to Settings > Playback and then
 assert.equal(sentence.text.split('### Where in the app\n')[1].split('\n')[0], 'Settings > Playback');
 const unfilled = C.analyze({title:'t',body:'### Where in the app\n[ADD: screen and element, e.g. Post list > three-dot menu button]\n\n### Steps to reproduce\n1. Open the app'});
 assert.ok(!unfilled.text.split('### Where in the app\n')[1].startsWith('[ADD: screen and element, e.g. Post list > three-dot menu button]\n\n### Steps'), 'A re-imported placeholder is not a location');
-console.log('Draft evidence: 12 fixtures passed');
+// A heading value is used only when it holds the location that was recognised, never an unrelated section.
+const whereOf = (body) => C.analyze({title:'t',body}).text.split('### Where in the app\n')[1].split('\n')[0];
+assert.ok(!whereOf('Go to the Post list screen and tap Share.\n\n### Screen\nPixel 8 with 1080p display').includes('Pixel 8'), 'a device under a Screen heading is not the location');
+assert.ok(!whereOf('Go to the Post list screen and tap Share.\n\n### Where\n```\nlog\n```').startsWith('```'), 'a code fence is not the location');
+assert.ok(!whereOf('Tap the Play button on an episode.\n\n### Steps\n### Where\nI tapped around a lot').includes('tapped around'), 'unrelated text under a Where heading is not the location');
+assert.ok(!whereOf('### Location\n\n- Inbox > Play button\n').startsWith('- '), 'a list bullet is not part of the location');
+console.log('Draft evidence: 16 fixtures passed');

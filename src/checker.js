@@ -78,17 +78,23 @@
   // GitHub issue forms write "### Location", a blank line, then the value. When a location is recognised, the
   // draft keeps that whole value line. String operations only, so recognition and its timing are unchanged.
   const LOCATION_HEADINGS = new Set(["location", "where", "where in the app", "screen", "element", "screen or element", "screen and element"]);
-  function headedLocation(text) {
+  // A form field named for the location is trusted as written. A bare "Where", "Screen" or "Element" heading is
+  // used only when its value contains the recognised location, so a device under "### Screen" or stray text under
+  // "### Where" never replaces it.
+  const FORM_LOCATION = new Set(["location", "where in the app", "screen or element", "screen and element"]);
+  function headedLocation(text, preview) {
+    const want = (preview || "").toLowerCase();
     const lines = text.split("\n");
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
       const isHeading = line.startsWith("#") || (line.startsWith("**") && line.replace(/:$/, "").endsWith("**"));
-      if (!isHeading || !LOCATION_HEADINGS.has(line.replace(/^#+/, "").split("*").join("").replace(/:$/, "").trim().toLowerCase())) continue;
+      const name = line.replace(/^#+/, "").split("*").join("").replace(/:$/, "").trim().toLowerCase();
+      if (!isHeading || !LOCATION_HEADINGS.has(name)) continue;
       let j = i + 1;
       while (j < lines.length && !lines[j].trim()) j++;
-      const value = j < lines.length ? lines[j].trim() : "";
-      // an unfilled CueReport draft placeholder or another heading is not a location
-      if (value && !value.startsWith("[ADD") && !value.startsWith("#")) return value;
+      const value = j < lines.length ? lines[j].trim().replace(/^(?:[-*+]|\d+[.)])\s+/, "") : "";
+      // an unfilled CueReport draft placeholder, another heading or a code fence is not a location
+      if (value && !value.startsWith("[ADD") && !value.startsWith("#") && !value.startsWith("```") && (FORM_LOCATION.has(name) || (want && value.toLowerCase().includes(want)))) return value;
     }
     return null;
   }
@@ -269,7 +275,7 @@
         const preview = cleanWhere(value);
         const tail = match.groups?.locationTail;
         // Keep the existing recognition and checklist excerpt. The draft uses the full evidence.
-        const text = tail === undefined ? headedLocation(all) || preview : (match[1] + tail).trim();
+        const text = tail === undefined ? headedLocation(all, preview) || preview : (match[1] + tail).trim();
         return {preview, text};
       });
       if (location) break;
