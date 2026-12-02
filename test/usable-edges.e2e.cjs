@@ -98,6 +98,21 @@ const summary = page => page.waitForFunction(() => /found|No report/.test(docume
       assert.doesNotMatch(await page.locator('#ablation-check').textContent(), /No steps removed/);
     });
 
+    await edge('steps-removed sample compares with its original from the tab and after reload', browser, {}, async page => {
+      await page.goto(base + '/workbench');
+      await page.locator('#sample-scenario summary').click();
+      await page.selectOption('#demo-scenario', 'missing');
+      await page.locator('#run-demo').click();
+      await page.waitForFunction(() => /found/.test(document.querySelector('#demo-status').textContent));
+      for (const reload of [false, true]) {
+        await page.goto(base + '/workbench');
+        if (reload) await page.reload();
+        await page.locator('.context-tabs a', { hasText: 'Compare steps' }).click();
+        await page.locator('#ablation-check').waitFor();
+        assert.doesNotMatch(await page.locator('#ablation-check').textContent(), /No steps removed/, reload ? 'after reload' : 'from the tab');
+      }
+    });
+
     await edge('offline after load: details can be added and the draft downloaded', browser, {}, async (page, context) => {
       await page.goto(base + '/workbench');
       await page.locator('#btn-clear').click();
