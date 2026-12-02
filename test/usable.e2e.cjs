@@ -35,7 +35,8 @@ async function crawl(browser, base, width, theme, links) {
       const primaries = [...document.querySelectorAll('.screen:not([hidden]) .primary')].filter(visible).map(name);
       // A button stretched across a wide card reads as a banner, not an action.
       const stretched = innerWidth >= 1000 ? [...document.querySelectorAll('.screen:not([hidden]) button')].filter(visible).filter(b => b.getBoundingClientRect().width > 400).map(name) : [];
-      return { links, crumbs, ranges, primaries, stretched, text: document.querySelector('.screen:not([hidden])').innerText, scrollWidth: document.documentElement.scrollWidth,
+      const wrappedTabs = [...document.querySelectorAll('.context-tabs a')].filter(visible).filter(a => a.getBoundingClientRect().height > 48).map(name);
+      return { links, crumbs, ranges, primaries, stretched, wrappedTabs, text: document.querySelector('.screen:not([hidden])').innerText, scrollWidth: document.documentElement.scrollWidth,
         endpoint: document.querySelector('meta[name="early-access-endpoint"]')?.content || '' };
     });
     check(seen.scrollWidth <= width, `${where(route)}: page scrolls sideways (${seen.scrollWidth}px)`);
@@ -49,6 +50,7 @@ async function crawl(browser, base, width, theme, links) {
     const narrated = seen.text.match(narration) || [];
     check(!narrated.length, `${where(route)}: text narrates the interface: ${narrated.join(', ')}`);
     check(!seen.stretched.length, `${where(route)}: buttons stretched across the card: ${seen.stretched.join(', ')}`);
+    check(!seen.wrappedTabs.length, `${where(route)}: tab labels wrap onto two lines: ${seen.wrappedTabs.join(', ')}`);
     check(seen.primaries.length <= 1, `${where(route)}: ${seen.primaries.length} primary actions: ${seen.primaries.join(', ')}`);
     check(!seen.crumbs.length || Math.max(...seen.crumbs) - Math.min(...seen.crumbs) <= 2, `${where(route)}: breadcrumb items are not aligned`);
     for (const accent of seen.ranges) check(accent !== 'auto', `${where(route)}: range input uses the browser default colour`);
@@ -84,6 +86,9 @@ async function walk(browser, base, width) {
   await page.locator('#in-body').focus();
   await page.keyboard.type('In the episode screen the play button has no label.\n\nSteps:\n1. Turn on TalkBack.\n2. Open an episode.\n3. Swipe right to the play button.');
   await page.waitForFunction(() => /of 6 found/.test(document.querySelector('#chk-score').textContent));
+  // Each Add to report button must say which detail it adds to a screen-reader user.
+  const addNames = await page.locator('#gaps .gap button').evaluateAll(buttons => buttons.map(b => b.textContent.trim() + ' ' + (b.getAttribute('aria-describedby') || '').split(' ').map(id => document.getElementById(id)?.textContent.trim() || '').join(' ')));
+  check(new Set(addNames).size === addNames.length, `${at}: Add to report buttons are indistinguishable: ${addNames.join(' | ')}`);
   const answers = { appVersion: '3.4.1', device: 'Pixel 7, Android 14', expectedActual: 'Expected: TalkBack says "Play, button". Actual: TalkBack says "Button".' };
   for (let i = 0; i < 6; i++) {
     const field = page.locator('#gaps :is(input,textarea):visible').first();
@@ -139,7 +144,7 @@ async function walk(browser, base, width) {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
   const links = new Map();
   try {
-    for (const width of [390, 1440]) {
+    for (const width of [320, 390, 1440]) {
       for (const theme of ['light', 'dark']) await crawl(browser, base, width, theme, links);
       await walk(browser, base, width);
     }
@@ -157,5 +162,5 @@ async function walk(browser, base, width) {
     console.error([...new Set(failures)].map(f => 'FAIL ' + f).join('\n'));
     throw Error(new Set(failures).size + ' usability failures');
   }
-  console.log(JSON.stringify({ screens: routes.length, crawls: 4, walks: 2, links: links.size, failures: 0 }));
+  console.log(JSON.stringify({ screens: routes.length, crawls: 6, walks: 3, links: links.size, failures: 0 }));
 })().catch(error => { console.error(error.message); process.exitCode = 1; });
