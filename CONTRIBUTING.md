@@ -11,14 +11,14 @@ Thanks for helping. This is a small research pilot, so the most useful contribut
 
 ## Setting up
 
-You need Node.js 18 or later. The scripts have no dependencies.
+Use Node.js 22. CI runs the unit and browser tests on Node 22, and that is the supported version. The locked Playwright 1.65.0 (`package-lock.json`) declares Node.js 20 or later, so Node 18 is below its supported minimum. The scripts below have no dependencies.
 
 ```bash
 node scripts/check.js         # must end with "All shortened copies are clean."
 node scripts/build.js         # rebuilds docs/index.html
 ```
 
-The tests need the dev dependencies (Playwright, axe-core and js-yaml):
+The tests need the dev dependencies (Playwright 1.65.0, axe-core and js-yaml). `npm ci` installs the locked versions, and `npx playwright install chromium` then downloads the browser build that matches Playwright 1.65.0:
 
 ```bash
 npm ci

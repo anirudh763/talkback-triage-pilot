@@ -1,6 +1,6 @@
 # A GitHub issue form for Android accessibility bug reports.
 # Copy this file to .github/ISSUE_TEMPLATE/accessibility-bug.yml in your own repository.
-# Its fields are the seven details the TalkBack Triage Pilot report checker looks for:
+# Its fields are the seven details the CueReport checker looks for:
 # https://github.com/anirudh763/talkback-triage-pilot#report-checker
 # (Expected and actual behavior are two fields here; the checker counts them as one detail.)
 name: Accessibility bug

@@ -106,8 +106,8 @@ flowchart LR
 
 | Name | Version |
 | --- | --- |
-| Node.js (build, static server, tests) | 18 or later; CI uses 22 |
-| Playwright (browser tests) | ^1.47.0 |
+| Node.js (build, static server, tests) | 22, as in CI (the locked Playwright needs 20 or later) |
+| Playwright (browser tests) | 1.65.0 locked (`package.json` range ^1.47.0) |
 | axe-core | ^4.10.0 |
 | Python (optional local server) | 3.13 in CI |
 

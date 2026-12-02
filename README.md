@@ -14,7 +14,7 @@ A maintainer needs to recreate what the reporter did before deciding what broke.
 
 ## The idea
 
-The checker looks for cues in the report text and shows the passages it recognized. It runs in the browser without sending pasted text to a provider. The same rules can run on a GitHub issue when its repository installs the workflow. A reporter can inspect the matches and supply the missing details from their own device.
+The checker is deterministic: fixed pattern rules, with no model. It looks for cues in the report text and shows the passages it recognized. It runs in the browser without sending pasted text to a provider. The same rules can run on a GitHub issue when its repository installs the workflow. A reporter can inspect the matches and supply the missing details from their own device.
 
 ## How it works
 
@@ -34,7 +34,7 @@ flowchart LR
 
 ## Try it
 
-Use Node.js 18 or later and run this from the repository root.
+Use Node.js 22, the version CI tests on, and run this from the repository root.
 
 ```sh
 npm start
@@ -63,7 +63,7 @@ The workflow uses the default GitHub token and makes no AI calls. Tag an issue w
 
 ## The study
 
-The archive includes 75 public accessibility issues, not only bug reports. It also includes requests such as [AntennaPod issue 8145](https://github.com/AntennaPod/AntennaPod/issues/8145). The saved model run covered 53 reports and produced 187 answers. Removing TalkBack steps shifted 12 of 32 paired reports toward “needs more evidence” and one the other way. The exact two-sided McNemar p-value was 0.0034, unadjusted. This was a single run. The model version was unrecorded, and there were no human labels. The result measures how judgments changed when details were removed. [Study methods and data](handbook/REFERENCE.md)
+The archive includes 75 public accessibility issues, not only bug reports. It also includes requests such as [AntennaPod issue 8145](https://github.com/AntennaPod/AntennaPod/issues/8145). The saved model run covered 53 reports and produced 187 answers. Removing TalkBack steps shifted 12 of 32 paired reports toward “needs more evidence” and one the other way. The exact two-sided McNemar p-value was 0.0034, unadjusted. This was a single run. The model version was unrecorded, and there were no human labels. The result measures how the model's judgments changed when details were removed. These figures come from that earlier model study. They do not measure the current checker, which uses fixed rules and calls no model. [Study methods and data](handbook/REFERENCE.md)
 
 ## Design decisions
 
