@@ -261,7 +261,7 @@ label.row select { flex: 1 1 auto; min-width: 0; }
 .document-column { gap: 12px; }
 #draft-box { box-shadow: none; }
 /* The rail wordmark already links home on wide screens; the breadcrumb row is for the phone header. */
-@media (min-width: 1000px) { .loc { display: none; } }
+@media (min-width: 1000px) { .loc { display: none; } main { padding-top: 32px; } }
 @media (max-width: 75rem) { .check-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 
 .report-disclosures{display:flex;flex-wrap:wrap;gap:8px;position:relative}.report-disclosures>details{min-width:0;max-width:100%;margin:0;border:1px solid var(--border);border-radius:6px;padding:8px;min-height:44px}.report-disclosures summary{cursor:pointer}.report-disclosures>details[open]{flex-basis:100%;background:var(--bg)}.check-grid{align-items:start}.document-sheet textarea{min-height:260px}
