@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { createStaticServer } = require('../scripts/serve');
 
 const routes = ['/overview', '/workbench', '/workbench?tool=ablation', '/workbench?tool=examples', '/reports', '/reports?view=labels', '/reports?view=methods', '/reports?view=saved', '/settings'];
-const narration = /Pick a sample|Dismiss guide|Interactive Demo|issues\.opened/;
+const narration = /Pick a sample|Dismiss guide|Interactive Demo|issues\.opened/g;
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };
@@ -32,7 +32,8 @@ async function crawl(browser, base, width, theme, links) {
       const links = [...document.querySelectorAll('a[href]')].filter(visible).map(a => ({ name: name(a), href: a.href }));
       const crumbs = [...document.querySelectorAll('.crumbs li > *')].filter(visible).map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
       const ranges = [...document.querySelectorAll('.screen:not([hidden]) input[type=range]')].filter(visible).map(i => getComputedStyle(i).accentColor);
-      return { links, crumbs, ranges, text: document.querySelector('.screen:not([hidden])').innerText, scrollWidth: document.documentElement.scrollWidth,
+      const primaries = [...document.querySelectorAll('.screen:not([hidden]) .primary')].filter(visible).map(name);
+      return { links, crumbs, ranges, primaries, text: document.querySelector('.screen:not([hidden])').innerText, scrollWidth: document.documentElement.scrollWidth,
         endpoint: document.querySelector('meta[name="early-access-endpoint"]')?.content || '' };
     });
     check(seen.scrollWidth <= width, `${where(route)}: page scrolls sideways (${seen.scrollWidth}px)`);
@@ -43,7 +44,9 @@ async function crawl(browser, base, width, theme, links) {
       if (link.href.startsWith(base)) links.set(link.href.split('#')[0], where(route) + ' "' + link.name + '"');
     }
     for (const [key, n] of counts) check(n === 1, `${where(route)}: ${n} visible links "${key}"`);
-    check(!narration.test(seen.text), `${where(route)}: text narrates the interface: ${seen.text.match(narration)?.[0]}`);
+    const narrated = seen.text.match(narration) || [];
+    check(!narrated.length, `${where(route)}: text narrates the interface: ${narrated.join(', ')}`);
+    check(seen.primaries.length <= 1, `${where(route)}: ${seen.primaries.length} primary actions: ${seen.primaries.join(', ')}`);
     check(!seen.crumbs.length || Math.max(...seen.crumbs) - Math.min(...seen.crumbs) <= 2, `${where(route)}: breadcrumb items are not aligned`);
     for (const accent of seen.ranges) check(accent !== 'auto', `${where(route)}: range input uses the browser default colour`);
     if (route === '/settings' && !seen.endpoint) {
