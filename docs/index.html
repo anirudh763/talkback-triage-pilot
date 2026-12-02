@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-n/UZqgDZdjtgg9g38P824HZUDcX892d4HhirWvYJK6Q=' 'sha256-+3TmZrlorEc1jzW6xfJaP9Yw+21ciBybkd+jOvzxWCo=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-n/UZqgDZdjtgg9g38P824HZUDcX892d4HhirWvYJK6Q=' 'sha256-w1i75Zy84xp6UMNMDJFkwGMVesQfo+ZMLnex/Qfxciw=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste an Android accessibility bug report and see which details a developer needs are missing: TalkBack steps, app version, device, expected vs. actual. Runs offline in the browser.">
 <meta name="application-name" content="CueReport">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3057,7 +3057,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     const s = a.template || [], at = (label) => s.findIndex((x, i) => !x.mark && x.text.endsWith("- " + label + ": ") && s[i + 1] && !s[i + 1].mark);
     s.forEach((x, i) => {
       const label = !x.mark && s[i + 1] && !s[i + 1].mark && (x.text.match(/- ([^\n:]+): $/) || [])[1];
-      const value = label && s[i + 1].text.replace(new RegExp("^(?:- )?(?:" + label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "|TalkBack settings): ", "i"), "");
+      const value = label && s[i + 1].text.replace(new RegExp("^(?:- )?(?:" + label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "|(?:TalkBack|VoiceOver) settings): ", "i"), "");
       if (value && value !== s[i + 1].text) { s[i + 1] = { text: value }; a.text = s.map((y) => y.text).join(""); }
     });
     const d = at("Device"), v = at("Android version");
@@ -3078,7 +3078,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     const added = gap.add(v), text = body.value.replace(/\s+$/, "");
     // One-line details go after the header lines, a leading Summary block and earlier detail lines, in the order added,
     // never after an Expected or Actual paragraph they would join.
-    const head = /^\n[^\n]/.test(added) ? (text.match(/^(?:(?:Report language|Platform): [^\n]*\n)*(?:#{1,6}[ \t]*Summary[^\n]*\n(?:[^\n#][^\n]*\n)*\n*)?(?:(?:App version|Site URL|Device|Screen|TalkBack settings): [^\n]*\n)*/) || [""])[0] : null;
+    const head = /^\n[^\n]/.test(added) ? (text.match(/^(?:(?:Report language|Platform): [^\n]*\n)*(?:#{1,6}[ \t]*Summary[^\n]*\n\n*(?:[^\n#][^\n]*\n)*\n*)?(?:(?:App version|Site URL|Device|Screen|TalkBack settings): [^\n]*\n)*/) || [""])[0] : null;
     body.value = head === null ? text + added + "\n" : head + added.slice(1) + "\n" + text.slice(head.length) + "\n";
     delete gapDraft[it.key];
     window.dispatchEvent(new CustomEvent("launch-step", { detail: 1 }));

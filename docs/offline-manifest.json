@@ -1,13 +1,13 @@
 {
   "app": "cuereport",
   "appVersion": "0.3.0",
-  "version": "01544b35af4b22f6",
+  "version": "b7368e8be0c9c9fe",
   "files": [
     {
       "path": "index.html",
       "mime": "text/html",
-      "bytes": 532081,
-      "sha256": "9ce930488b7f171a2da74c57cf6b42ee6aafff1d6f40ae77519ad21a29584faa"
+      "bytes": 532098,
+      "sha256": "fa741756444bb0342a9f94088e7130d4fe32ab1241ee6b513fefba7aafa8ecfd"
     },
     {
       "path": "manifest.webmanifest",

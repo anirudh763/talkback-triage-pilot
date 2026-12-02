@@ -114,6 +114,26 @@ const summary = page => page.waitForFunction(() => (document.querySelector('#in-
       await page.fill('#gap-where', 'Cart > Checkout button');
       await page.locator('#gaps .gap[data-key="where"] button').click();
       assert.match(await page.inputValue('#in-body'), /^### Summary\nbutton dont talk\n\nScreen: Cart > Checkout button\n/);
+      await page.fill('#in-body', 'TalkBack says Button.\nVoiceOver settings: speech rate 50%');
+      await page.waitForFunction(() => /speech rate/.test(document.querySelector('#tpl').textContent));
+      assert.match(await page.locator('#tpl').textContent(), /- Screen-reader settings: speech rate 50%\n/);
+    });
+
+    await edge('an issue-form report: details go after the Summary paragraph and come out cleanly', browser, { viewport: { width: 390, height: 844 } }, async page => {
+      const original = '### Summary\n\nThe checkout control is silent when TalkBack is on.\n\n### Steps to reproduce\n\n1. Open the app\n2. Go to the cart';
+      await page.goto(base + '/workbench');
+      await page.locator('#btn-clear').click();
+      await page.fill('#in-title', 'Checkout is silent');
+      await page.fill('#in-body', original);
+      await summary(page);
+      await page.evaluate(() => document.querySelectorAll('details.gaps-opt').forEach(d => { d.open = true; }));
+      for (const [key, value] of [['device', 'Pixel 8, Android 14'], ['where', 'Cart > Checkout button']]) {
+        await page.fill('#gap-' + key, value);
+        await page.locator('#gaps .gap[data-key="' + key + '"] button').click();
+      }
+      const body = await page.inputValue('#in-body');
+      assert.match(body, /^### Summary\n\nThe checkout control is silent when TalkBack is on\.\n\nDevice: Pixel 8, Android 14\nScreen: Cart > Checkout button\n/, 'details follow the Summary paragraph after a blank line');
+      assert.equal(body.replace('Device: Pixel 8, Android 14\n', '').replace('Screen: Cart > Checkout button\n', '').replace(/\s+$/, ''), original, 'removing the details restores the original');
     });
 
     await edge('huge and malformed input stays inert and inside the page', browser, {}, async page => {
