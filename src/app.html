@@ -875,10 +875,15 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
   }
   // Lowercase the first letter only of a plain word; names such as TalkBack, VoiceOver, iOS or Android keep their capitals.
   const sentenceCase = (label) => /^[A-Z][a-z]*\b/.test(label) && !/^Android\b/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;
-  // The study checker (src/checker.js, left unchanged) copies a whole "Device: Pixel 8, Android 14" line into the
-  // Device field and lists the Android version again on the next line; the draft keeps the version only once.
+  // The study checker (src/checker.js, left unchanged) copies whole lines into the draft's fields: a pasted draft gives
+  // "App version: App version: 5.2", and "Device: Pixel 8, Android 14" repeats the version listed on the next line.
   function withoutRepeats(a) {
     const s = a.template || [], at = (label) => s.findIndex((x, i) => !x.mark && x.text.endsWith("- " + label + ": ") && s[i + 1] && !s[i + 1].mark);
+    s.forEach((x, i) => {
+      const label = !x.mark && s[i + 1] && !s[i + 1].mark && (x.text.match(/- ([^\n:]+): $/) || [])[1];
+      const value = label && s[i + 1].text.replace(new RegExp("^(?:- )?(?:" + label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "|TalkBack settings): ", "i"), "");
+      if (value && value !== s[i + 1].text) { s[i + 1] = { text: value }; a.text = s.map((y) => y.text).join(""); }
+    });
     const d = at("Device"), v = at("Android version");
     if (d < 0 || v < 0) return a;
     const version = s[v + 1].text.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -895,8 +900,9 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
     }
     const body = $("#in-body");
     const added = gap.add(v), text = body.value.replace(/\s+$/, "");
-    // One-line details go after the header and earlier detail lines, in the order added, never after an Expected or Actual paragraph they would join.
-    const head = /^\n[^\n]/.test(added) ? (text.match(/^(?:(?:Report language|Platform|App version|Site URL|Device|Screen|TalkBack settings): [^\n]*\n)*/) || [""])[0] : null;
+    // One-line details go after the header lines, a leading Summary block and earlier detail lines, in the order added,
+    // never after an Expected or Actual paragraph they would join.
+    const head = /^\n[^\n]/.test(added) ? (text.match(/^(?:(?:Report language|Platform): [^\n]*\n)*(?:#{1,6}[ \t]*Summary[^\n]*\n(?:[^\n#][^\n]*\n)*\n*)?(?:(?:App version|Site URL|Device|Screen|TalkBack settings): [^\n]*\n)*/) || [""])[0] : null;
     body.value = head === null ? text + added + "\n" : head + added.slice(1) + "\n" + text.slice(head.length) + "\n";
     delete gapDraft[it.key];
     window.dispatchEvent(new CustomEvent("launch-step", { detail: 1 }));

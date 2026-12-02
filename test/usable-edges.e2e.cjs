@@ -102,6 +102,20 @@ const summary = page => page.waitForFunction(() => (document.querySelector('#in-
       }
     });
 
+    await edge('a pasted draft keeps each label once, and a new detail goes below its Summary', browser, { viewport: { width: 390, height: 844 } }, async page => {
+      await page.goto(base + '/workbench');
+      await page.locator('#btn-clear').click();
+      await page.fill('#in-title', 'button dont talk');
+      await page.fill('#in-body', '### Summary\nbutton dont talk\n\n### Environment\n- App version: 5.2\n- Device: Samsung Galaxy S23\n- Android version: Android 14\n- Screen reader: TalkBack\n- Screen-reader settings: TalkBack 15.0\n\n### Steps to reproduce\n1. Open app\n2. Go to cart\n\n### Expected behavior\nTalkBack says "Checkout, button".\n\n### Actual behavior\nTalkBack says "Button".');
+      await summary(page);
+      const draft = (await page.locator('#tpl').textContent()).split('### Original report')[0];
+      assert.match(draft, /- App version: 5\.2\n/);
+      assert.match(draft, /- Screen-reader settings: TalkBack 15\.0\n/);
+      await page.fill('#gap-where', 'Cart > Checkout button');
+      await page.locator('#gaps .gap[data-key="where"] button').click();
+      assert.match(await page.inputValue('#in-body'), /^### Summary\nbutton dont talk\n\nScreen: Cart > Checkout button\n/);
+    });
+
     await edge('huge and malformed input stays inert and inside the page', browser, {}, async page => {
       await page.goto(base + '/workbench');
       await page.fill('#in-title', '<img src=x onerror="window.pwned=1">');
