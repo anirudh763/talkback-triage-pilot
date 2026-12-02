@@ -30,7 +30,7 @@ async function crawl(browser, base, width, theme, links) {
       const visible = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden'; };
       const name = el => (el.getAttribute('aria-label') || el.textContent).trim().replace(/\s+/g, ' ');
       const links = [...document.querySelectorAll('a[href]')].filter(visible).map(a => ({ name: name(a), href: a.href }));
-      const crumbs = [...document.querySelectorAll('.crumbs li')].filter(visible).map(li => { const r = li.getBoundingClientRect(); return r.top + r.height / 2; });
+      const crumbs = [...document.querySelectorAll('.crumbs li > *')].filter(visible).map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
       const ranges = [...document.querySelectorAll('.screen:not([hidden]) input[type=range]')].filter(visible).map(i => getComputedStyle(i).accentColor);
       return { links, crumbs, ranges, text: document.querySelector('.screen:not([hidden])').innerText, scrollWidth: document.documentElement.scrollWidth,
         endpoint: document.querySelector('meta[name="early-access-endpoint"]')?.content || '' };
@@ -44,7 +44,7 @@ async function crawl(browser, base, width, theme, links) {
     }
     for (const [key, n] of counts) check(n === 1, `${where(route)}: ${n} visible links "${key}"`);
     check(!narration.test(seen.text), `${where(route)}: text narrates the interface: ${seen.text.match(narration)?.[0]}`);
-    check(Math.max(...seen.crumbs, 0) - Math.min(...seen.crumbs, 0) <= 2, `${where(route)}: breadcrumb items are not aligned`);
+    check(!seen.crumbs.length || Math.max(...seen.crumbs) - Math.min(...seen.crumbs) <= 2, `${where(route)}: breadcrumb items are not aligned`);
     for (const accent of seen.ranges) check(accent !== 'auto', `${where(route)}: range input uses the browser default colour`);
     if (route === '/settings' && !seen.endpoint) {
       check(await page.getByRole('button', { name: 'Team early access' }).count() === 0, `${where(route)}: early-access form shown with no delivery endpoint`);
