@@ -100,6 +100,53 @@ await check('GitHub issue repair keeps the full location in the Markdown downloa
     await context.close();
   }
 });
+await check('GitHub issue-form import round-trips every edited field to Markdown near 30,000 characters', async () => {
+  const context = await browser.newContext({ acceptDownloads: true });
+  const page = await context.newPage();
+  // Synthetic issue in the GitHub issue-form layout; no real issue text.
+  const location = 'Inbox > Episode «Café 東京» row > `Play` button (second from left), only in landscape';
+  const issue = { title: 'Synthetic: Play button unlabeled', body: '### Steps to reproduce\n\n1. Open the app\n2. Swipe right to the Play button\n\n### Location\n\n' + location + '\n\n### Expected behavior\n\nTalkBack says "Play, button".\n\n### Actual behavior\n\nTalkBack says "Button".' };
+  try {
+    await page.route('https://api.github.com/repos/synthetic-owner/synthetic-app/issues/42', route => route.fulfill({ json: issue }));
+    await page.goto(base + '/workbench');
+    await page.locator('#report-options > summary').press('Enter');
+    await page.getByText('Import a public GitHub issue', { exact: true }).press('Enter');
+    await page.getByLabel('Public issue URL').fill('https://github.com/synthetic-owner/synthetic-app/issues/42');
+    await page.getByRole('button', { name: 'Import issue', exact: true }).press('Enter');
+    await page.locator('#import-status').filter({ hasText: 'Issue imported.' }).waitFor();
+    const fills = { appVersion: '9.9.9', device: 'Pixel 8, Android 14', srSteps: 'Turn on TalkBack\nSwipe right to Play' };
+    for (const [key, value] of Object.entries(fills)) {
+      const gap = page.locator('.gap[data-key="' + key + '"]');
+      if (!(await gap.count())) continue;
+      await gap.locator('input, textarea').fill(value);
+      await gap.getByRole('button', { name: 'Add to report', exact: true }).press('Enter');
+    }
+    const edited = await page.inputValue('#in-body');
+    const filler = ('Synthetic note ' + 'x'.repeat(64) + '\n').repeat(400);
+    const body = edited + '\n\nNotes:\n' + filler.slice(0, 30000 - edited.length - 9);
+    assert.equal(body.length, 30000);
+    await page.fill('#in-body', body);
+    await page.fill('#in-title', issue.title + ' (edited)');
+    await page.getByRole('button', { name: 'Go to draft', exact: true }).press('Enter');
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download Markdown', exact: true }).press('Enter'),
+    ]);
+    const markdown = fs.readFileSync(await download.path(), 'utf8');
+    const section = name => markdown.split('### ' + name + '\n')[1].split('\n\n### ')[0];
+    assert.equal(section('Summary'), issue.title + ' (edited)');
+    assert.equal(section('Where in the app'), location);
+    assert.equal(section('Environment'), '- App version: 9.9.9\n- Device: Pixel 8\n- Android version: Android 14\n- Screen reader: TalkBack\n- Screen-reader settings: [ADD IF RELEVANT: speech rate, verbosity, font or display size]');
+    assert.equal(section('Steps to reproduce'), '1. Open the app\n2. Swipe right to the Play button');
+    assert.equal(section('Expected behavior'), 'TalkBack says "Play, button".');
+    assert.ok(section('Actual behavior').startsWith('TalkBack says "Button".'));
+    const original = section('Original report').replace(/\n$/, '').split('\n').map(line => line === '>' ? '' : line.replace(/^> /, '')).join('\n');
+    assert.equal(original, body.trim());
+    assert.equal(markdown, await page.textContent('#tpl'));
+  } finally {
+    await context.close();
+  }
+});
 await check('legacy private import scrubs address; public source import never fetches silently',async()=>{const ctx=await browser.newContext();const p=await ctx.newPage();let githubCalls=0;p.on('request',req=>{if(req.url().startsWith('https://api.github.com/'))githubCalls++;});const code=require('../src/checker.js').encodeState('Legacy private title','Legacy private report');await p.goto(base+'/#check?text='+code);assert.equal(await p.inputValue('#in-body'),'Legacy private report');assert(!p.url().includes('text='));await p.reload();assert.equal(await p.inputValue('#in-body'),'Legacy private report');await p.goto(base+'/#/check?text=AAAA');await p.waitForFunction(()=>document.querySelector('#ex-source').textContent.includes("couldn't be read"));assert.equal(await p.inputValue('#in-body'),'Legacy private report');await p.reload();assert.equal(await p.inputValue('#in-body'),'Legacy private report');await p.goto(base+'/#/check?source='+encodeURIComponent('https://github.com/AntennaPod/AntennaPod/issues/6598'));assert.equal(await p.inputValue('#github-issue-url'),'https://github.com/AntennaPod/AntennaPod/issues/6598');assert.equal(githubCalls,0);await ctx.close();});
 await check('mixed legacy links scrub text on report source and auth routes',async()=>{const ctx=await browser.newContext();const p=await ctx.newPage();const code=require('../src/checker.js').encodeState('Private mixed','Private mixed body');for(const prefix of ['/#/check?report=WP-21127&text=','/#/check?source=https%3A%2F%2Fgithub.com%2FAntennaPod%2FAntennaPod%2Fissues%2F6598&text=','/#/login?text=','/#/saved?text=','/#/research?text=','/#/login?return=%2Fapp%2Fcheck%3Ftext%3D']){await p.goto(base+prefix+code);await p.waitForFunction(()=>!location.href.includes('text=')&&!new URLSearchParams(location.hash.split('?')[1]).get('return')?.includes('text='));assert(!p.url().includes('text='));assert(!p.url().includes(code));}await ctx.close();});
 await check('legacy local recovery is explicit and preserves backup',async()=>{const ctx=await browser.newContext();const p=await ctx.newPage();await p.goto(base+'/workbench');await p.evaluate(()=>localStorage.setItem('cuereport_guest_draft_v1',JSON.stringify({version:1,title:'Old device backup',body:'Old device backup body'})));const fresh=await ctx.newPage();await fresh.goto(base+'/workbench');assert.notEqual(await fresh.inputValue('#in-body'),'Old device backup body');assert(await fresh.locator('#recover-legacy-draft').isVisible());fresh.once('dialog',d=>d.accept());await fresh.locator('#recover-legacy-draft').click();assert.equal(await fresh.inputValue('#in-body'),'Old device backup body');assert(await fresh.evaluate(()=>localStorage.getItem('cuereport_guest_draft_v1')));await fresh.reload();assert.equal(await fresh.inputValue('#in-body'),'Old device backup body');await ctx.close();});

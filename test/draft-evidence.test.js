@@ -23,4 +23,27 @@ const breadcrumb = 'Library > Subscriptions > Settings > Accessibility > Playbac
 const inferred = C.analyze({title:'Links on dynamic themes',body:breadcrumb});
 assert.ok(inferred.text.includes('### Where in the app\n'+breadcrumb+'\n\n### Steps to reproduce'));
 assert.ok(inferred.items.find(item => item.key === 'where').found.endsWith('…'));
-console.log('Draft evidence: 7 fixtures passed');
+// GitHub issue forms put the value on its own line under a "### Location" heading. A re-imported draft uses "### Where in the app".
+const formLocation = 'Inbox > Episode «Café 東京» row > `Play` button (second from left), only in landscape';
+for (const heading of ['### Location', '### Where in the app', '**Screen or element**']) {
+ const form = C.analyze({title:'Synthetic form report',body:'### Steps to reproduce\n1. Go to the Settings screen\n\n'+heading+'\n\n'+formLocation+'\n\n### Expected behavior\nPlay is announced'});
+ assert.ok(form.text.includes('### Where in the app\n'+formLocation+'\n\n### Steps to reproduce'), heading+'\n'+form.text);
+}
+const sentence = C.analyze({title:'t',body:'I go to Settings > Playback and then nothing happens.'});
+assert.equal(sentence.text.split('### Where in the app\n')[1].split('\n')[0], 'Settings > Playback');
+const unfilled = C.analyze({title:'t',body:'### Where in the app\n[ADD: screen and element, e.g. Post list > three-dot menu button]\n\n### Steps to reproduce\n1. Open the app'});
+assert.ok(!unfilled.text.split('### Where in the app\n')[1].startsWith('[ADD: screen and element, e.g. Post list > three-dot menu button]\n\n### Steps'), 'A re-imported placeholder is not a location');
+// A heading value is used only when it holds the location that was recognised, never an unrelated section.
+const whereOf = (body) => C.analyze({title:'t',body}).text.split('### Where in the app\n')[1].split('\n')[0];
+assert.ok(!whereOf('Go to the Post list screen and tap Share.\n\n### Screen\nPixel 8 with 1080p display').includes('Pixel 8'), 'a device under a Screen heading is not the location');
+assert.ok(!whereOf('Go to the Post list screen and tap Share.\n\n### Where\n```\nlog\n```').startsWith('```'), 'a code fence is not the location');
+assert.ok(!whereOf('Tap the Play button on an episode.\n\n### Steps\n### Where\nI tapped around a lot').includes('tapped around'), 'unrelated text under a Where heading is not the location');
+assert.ok(!whereOf('### Location\n\n- Inbox > Play button\n').startsWith('- '), 'a list bullet is not part of the location');
+// A location form field is used only when its value is itself recognised as a location.
+const step = 'Go to the Post list screen and tap Share.\n\n';
+for (const junk of ['- [ ] I searched existing issues', '~~~\nlog\n~~~', 'see above', '    E/AndroidRuntime: FATAL', '> Pixel 8', '![shot](https://example.invalid/y.png)', 'Pixel 8, Android 14']) {
+ for (const heading of ['### Location', '**Screen or element**']) {
+  assert.equal(whereOf(step+heading+'\n\n'+junk+'\n'), 'Post list screen', heading+' / '+junk);
+ }
+}
+console.log('Draft evidence: 30 fixtures passed');

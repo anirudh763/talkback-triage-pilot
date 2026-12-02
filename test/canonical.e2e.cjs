@@ -28,6 +28,36 @@ const OUT = path.resolve(__dirname, '../artifacts/verification/browser-tests/can
  pass('Draft review keeps the Workbench route and editor');
  const statusMutations=await page.evaluate(async()=>{const node=document.querySelector('#chk-score');let count=0;const observer=new MutationObserver(records=>count+=records.length);observer.observe(node,{childList:true,characterData:true,subtree:true});CueApp.updateChecklist(false);await new Promise(r=>setTimeout(r,750));CueApp.updateChecklist(false);await new Promise(r=>setTimeout(r,750));observer.disconnect();return count;});assert.equal(statusMutations,0);pass('Unchanged check status produces zero repeated live-region mutations');
  await page.setViewportSize({width:375,height:812});await page.getByRole('button',{name:'Menu',exact:true}).click();for(let i=0;i<12;i++){await page.keyboard.press('Tab');assert.equal(await page.locator('#rail').evaluate(el=>el.contains(document.activeElement)),true);}await page.keyboard.press('Escape');assert.equal(await page.locator('#btn-menu').evaluate(el=>el===document.activeElement),true);pass('Mobile drawer contains focus and Escape returns it');
+ // Saved-draft restore must not overwrite input typed before the session arrives. Fresh context, so the only
+ // saved copy is the one seeded here; the guest session request is held until after the fill to force the ordering.
+ const raceContext = await browser.newContext({ serviceWorkers: 'block' });
+ try {
+  const racePage = await raceContext.newPage();
+  racePage.on('pageerror', error => errors.push(error.message));
+  await racePage.goto(BASE + '/workbench');
+  await racePage.waitForFunction(() => WorkspaceStore.state.session?.principal_id);
+  await racePage.fill('#in-title', 'Synthetic older title');
+  await racePage.fill('#in-body', 'Synthetic older body.');
+  for (const [field, value] of [['#in-title', 'Synthetic new title'], ['#in-body', 'Synthetic new body.']]) {
+   let release;
+   const held = new Promise(resolve => { release = resolve; });
+   await racePage.route('**/api/session/guest', async route => { await held; await route.continue(); });
+   await racePage.reload({ waitUntil: 'domcontentloaded' });
+   assert.equal(await racePage.evaluate(() => !!WorkspaceStore.state.session), false, 'The session must still be pending');
+   await racePage.fill(field, value);
+   // Listeners run in registration order, so this one runs after the app's restore listener for the same emit.
+   await racePage.evaluate(() => WorkspaceStore.subscribe(state => { if (state.session?.principal_id) window.sessionEmitted = true; }));
+   release();
+   await racePage.waitForFunction(() => window.sessionEmitted === true);
+   await racePage.unroute('**/api/session/guest');
+   assert.equal(await racePage.inputValue(field), value);
+   // A title typed first keeps the saved body; a body typed first is kept as typed.
+   if (field === '#in-title') assert.equal(await racePage.inputValue('#in-body'), 'Synthetic older body.');
+  }
+  pass('Session arrival never replaces a title or body typed before it');
+ } finally {
+  await raceContext.close();
+ }
  // Only the PCM probe loads test code as a worklet. Keep CSP enabled in the main suite.
  const audioContext = await browser.newContext({ bypassCSP: true, serviceWorkers: 'block' });
  try {
