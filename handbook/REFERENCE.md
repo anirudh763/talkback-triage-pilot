@@ -75,7 +75,7 @@ A test (`test/issue-form.test.js`) checks that the file parses, that its field i
 ```yaml
 # A GitHub issue form for Android accessibility bug reports.
 # Copy this file to .github/ISSUE_TEMPLATE/accessibility-bug.yml in your own repository.
-# Its fields are the seven details the TalkBack Triage Pilot report checker looks for:
+# Its fields are the seven details the CueReport checker looks for:
 # https://github.com/anirudh763/talkback-triage-pilot/blob/main/handbook/REFERENCE.md#report-checker
 # (Expected and actual behavior are two fields here; the checker counts them as one detail.)
 name: Accessibility bug
@@ -167,6 +167,8 @@ body:
 
 The dataset contains 75 public accessibility issues: 51 WordPress for Android and 24 AntennaPod. The analyzed run has 187 schema-validated model answers across 53 reports. It pairs each available shortened variant with its as-filed report.
 
+The study's figures describe model answers from an archived run. They do not measure the current report checker (`src/checker.js`), which uses fixed pattern rules and calls no model.
+
 **Status: exploratory.** One controlled run is analyzed. The study measured changes in model decisions after removing evidence. Human-label accuracy is unmeasured. See [Limitations](#limitations).
 
 ![Results of the clean run in the app](../assets/pilot-results.png)
@@ -202,7 +204,7 @@ The saved run addresses RQ1. RQ2 and RQ3 need human labels. The labelling screen
 | `results/pair_review.md` | Every line each shortened copy removes, for hand-checking. |
 | `results/*.csv` | The runs as spreadsheets. |
 | `labels/` | Where human label files go. See [LABELING.md](LABELING.md). |
-| `scripts/` | Command-line tools (below). Node.js 18 or later, no dependencies. `scripts/icons.js` needs Playwright. |
+| `scripts/` | Command-line tools (below). Node.js 22 (the CI version), no dependencies. `scripts/icons.js` needs Playwright. |
 | `test/core.test.js` | Checks the answer parser and the statistics against hand-worked values. No dependencies. |
 | `test/e2e.js` | Browser test of the built app with a fake AI, including failed and refused AI replies. Uses Playwright. |
 | `src/checker.js` | The report checker's rules and the rewritten-report template. No user interface, no network. |
@@ -217,7 +219,7 @@ The saved run addresses RQ1. RQ2 and RQ3 need human labels. The labelling screen
 
 ## Quick start
 
-**Browse locally** with Node.js 18 or later. The server prints the Workbench URL on loopback port 3004. If that port is busy, run `CUEREPORT_PORT=3005 npm start`. Press Ctrl+C to stop it.
+**Browse locally** with Node.js 22, the version CI uses. The server prints the Workbench URL on loopback port 3004. If that port is busy, run `CUEREPORT_PORT=3005 npm start`. Press Ctrl+C to stop it.
 
 ```bash
 git clone https://github.com/anirudh763/talkback-triage-pilot.git
@@ -225,7 +227,7 @@ cd talkback-triage-pilot
 npm start
 ```
 
-**Run the checks and rebuild**. The canonical gate uses the actual Python HTTP runtime with private, temporary storage. Install its pinned requirements in an activated virtual environment.
+**Run the checks and rebuild**. The canonical gate uses the actual Python HTTP runtime with private, temporary storage. Install its pinned requirements in an activated virtual environment. Use Node.js 22 for these checks: CI runs them on Node 22, and the locked Playwright 1.65.0 needs Node.js 20 or later.
 
 ```bash
 npm ci
