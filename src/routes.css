@@ -24,7 +24,7 @@ html[data-direct-route]:not([data-direct-route=""]) .product-header[data-workspa
 html[data-direct-route=""] .direct-route-link{display:none}
 html[data-direct-route]:not([data-direct-route=""]) #rail a[data-nav=research]{display:none}
 
-#demo-scenario{flex:1 1 220px;min-width:0}#workflow-guide{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#workflow-guide p{flex:1;min-width:160px;margin:0}
+#demo-scenario{flex:1 1 220px;min-width:0}
 #ablation .comparison-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.comparison-report{white-space:pre-wrap;overflow-wrap:anywhere;max-height:500px;overflow:auto;margin:0;font:inherit;line-height:1.6;border-top:1px solid var(--border);padding-top:12px}#ablation-findings{padding-left:20px}#ablation .row input[type=checkbox]{width:20px;min-height:20px}#ablation label.row{min-height:44px;cursor:pointer}#ablation-original-score,#ablation-modified-score{font-variant-numeric:tabular-nums}
 @media(max-width:767px){#ablation .comparison-grid{grid-template-columns:minmax(0,1fr)}}
 

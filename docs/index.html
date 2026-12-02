@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-AErfRFc/rI360oWltOih140EZqSws/pShIBxrbS+aVQ=' 'sha256-RFJtR0sZ9y8igwQJZOv9xcRL3zlkx31NEyhNnS+WzwQ=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-AErfRFc/rI360oWltOih140EZqSws/pShIBxrbS+aVQ=' 'sha256-4U8laMF5QC7hKf9jy3+I6NPhm78LY3SZJsuLTnCpicg=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste an Android accessibility bug report and see which details a developer needs are missing: TalkBack steps, app version, device, expected vs. actual. Runs offline in the browser.">
 <meta name="application-name" content="CueReport">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -472,7 +472,7 @@ html[data-direct-route]:not([data-direct-route=""]) .product-header[data-workspa
 html[data-direct-route=""] .direct-route-link{display:none}
 html[data-direct-route]:not([data-direct-route=""]) #rail a[data-nav=research]{display:none}
 
-#demo-scenario{flex:1 1 220px;min-width:0}#workflow-guide{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#workflow-guide p{flex:1;min-width:160px;margin:0}
+#demo-scenario{flex:1 1 220px;min-width:0}
 #ablation .comparison-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.comparison-report{white-space:pre-wrap;overflow-wrap:anywhere;max-height:500px;overflow:auto;margin:0;font:inherit;line-height:1.6;border-top:1px solid var(--border);padding-top:12px}#ablation-findings{padding-left:20px}#ablation .row input[type=checkbox]{width:20px;min-height:20px}#ablation label.row{min-height:44px;cursor:pointer}#ablation-original-score,#ablation-modified-score{font-variant-numeric:tabular-nums}
 @media(max-width:767px){#ablation .comparison-grid{grid-template-columns:minmax(0,1fr)}}
 
@@ -602,9 +602,8 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
   <details class="box pad stack" id="sample-scenario" aria-labelledby="demo-h">
     <summary id="demo-h">Sample scenario</summary>
     <label for="demo-scenario">Public WordPress #20770 report</label>
-    <div class="row"><select id="demo-scenario"><option value="normal">Original reproduction steps</option><option value="missing">Steps removed</option></select><button class="btn primary" id="run-demo" type="button">Run Interactive Demo</button><a class="btn" href="/workbench?tool=ablation" id="compare-current">Compare current report</a></div>
+    <div class="row"><select id="demo-scenario"><option value="normal">Original reproduction steps</option><option value="missing">Steps removed</option></select><button class="btn" id="run-demo" type="button">Load scenario</button><a class="btn" href="/workbench?tool=ablation" id="compare-current">Compare current report</a></div>
     <p id="demo-status" class="small muted" role="status">Verified public issue excerpt; compare with and without its steps.</p>
-    <div id="workflow-guide"><p class="small">Pick a sample · Inspect or modify the report · Review checks and compare</p><button class="btn" type="button" id="dismiss-guide">Dismiss guide</button></div>
   </details>
   <div class="check-grid">
     <div class="document-column">
@@ -641,11 +640,7 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
           <p class="small muted">Import replaces the current report.</p>
         </details>
 
-        <details><summary>GitHub issue check</summary><p>Preview the checklist without posting to GitHub.</p><button type="button" class="btn" id="bot-dry-run">Preview check on current report</button><pre id="bot-output" role="status"></pre><pre>on: issues.opened
-steps:
-  - validate report fields
-  - report missing evidence
-  - require human review</pre></details>
+        <details><summary>GitHub issue check</summary><p>Preview the checklist without posting to GitHub.</p><button type="button" class="btn" id="bot-dry-run">Preview check on current report</button><pre id="bot-output" role="status"></pre></details>
         <p class="small muted" id="link-hint">Links share unchanged public samples only. Copy or download private drafts locally.</p>
         <p class="small muted" id="link-status" role="status"></p>
         <details class="more">
@@ -3274,7 +3269,6 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     const i = SAMPLES.indexOf(shownId);
     loadExample(SAMPLES[(i + 1) % SAMPLES.length]);
   });
-  $("#dismiss-guide").onclick = () => { $("#workflow-guide").hidden = true; $("#run-demo").focus(); };
   $("#run-demo").onclick = async () => {
     const button = $("#run-demo"), status = $("#demo-status");
     if (!shownId && (currentReport().title || currentReport().body) && !confirm("Replace this tab’s report with the public sample? Save or export first.")) return;
@@ -3292,7 +3286,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
         $("#compare-current").href = addressFor("ablation", new URLSearchParams({report: "WP-20770"}));
       }
       sound("demo"); status.textContent = "Check complete. " + lastResult.summary.present + " of " + lastResult.summary.required + " required details found. Compare to inspect the effect of removing steps.";
-    } catch { sound("validation-error");status.textContent = "Sample could not be loaded. Retry Run Interactive Demo or paste a report."; }
+    } catch { sound("validation-error");status.textContent = "Sample could not be loaded. Retry Load scenario or paste a report."; }
     finally { button.disabled = false; }
   };
   $("#btn-clear").addEventListener("click", () => {
