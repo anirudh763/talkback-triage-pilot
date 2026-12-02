@@ -42,6 +42,17 @@ async function step(name, run) {
     }
   });
 
+  // The offline worker refuses to install when any listed file comes back with another type (a font as
+  // application/octet-stream, say), and Settings then reports that offline preparation failed.
+  await step('every offline file is served with the type the offline worker checks', async () => {
+    const manifest = await (await get('/offline-manifest.json')).json();
+    for (const file of manifest.files) {
+      const response = await get('/' + file.path);
+      assert.equal(response.status, 200, file.path);
+      assert((response.headers.get('content-type') || '').toLowerCase().includes(file.mime), file.path + ' is ' + response.headers.get('content-type') + ', not ' + file.mime);
+    }
+  });
+
   await step('security headers from vercel.json are present', async () => {
     const response = await get('/workbench');
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
@@ -50,6 +61,15 @@ async function step(name, run) {
   });
 
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+  await step('a first visit prepares the offline copy', async () => {
+    const context = await browser.newContext({ extraHTTPHeaders: headers });
+    const page = await context.newPage();
+    try {
+      await page.goto(BASE + '/settings');
+      await page.waitForFunction(() => /Offline copy ready|Offline preparation failed|not supported/.test(document.body.innerText), null, { timeout: 30000 });
+      assert.match(await page.evaluate(() => document.body.innerText), /Offline copy ready/);
+    } finally { await context.close(); }
+  });
   for (const width of [320, 1440]) {
     await step(`${width} px: report to downloaded draft with no console errors`, async () => {
       const context = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true, extraHTTPHeaders: headers });
