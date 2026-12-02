@@ -23,4 +23,12 @@ const breadcrumb = 'Library > Subscriptions > Settings > Accessibility > Playbac
 const inferred = C.analyze({title:'Links on dynamic themes',body:breadcrumb});
 assert.ok(inferred.text.includes('### Where in the app\n'+breadcrumb+'\n\n### Steps to reproduce'));
 assert.ok(inferred.items.find(item => item.key === 'where').found.endsWith('…'));
-console.log('Draft evidence: 7 fixtures passed');
+// GitHub issue forms put the value on its own line under a "### Location" heading. A re-imported draft uses "### Where in the app".
+const formLocation = 'Inbox > Episode «Café 東京» row > `Play` button (second from left), only in landscape';
+for (const heading of ['### Location', '### Where in the app', '**Screen or element**']) {
+ const form = C.analyze({title:'Synthetic form report',body:'### Steps to reproduce\n1. Open the app\n\n'+heading+'\n\n'+formLocation+'\n\n### Expected behavior\nPlay is announced'});
+ assert.ok(form.text.includes('### Where in the app\n'+formLocation+'\n\n### Steps to reproduce'), heading+'\n'+form.text);
+}
+const sentence = C.analyze({title:'t',body:'I go to Settings > Playback and then nothing happens.'});
+assert.equal(sentence.text.split('### Where in the app\n')[1].split('\n')[0], 'Settings > Playback');
+console.log('Draft evidence: 11 fixtures passed');
