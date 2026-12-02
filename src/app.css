@@ -272,3 +272,5 @@ label.row select { flex: 1 1 auto; min-width: 0; }
 .document-sheet pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-width:0}
 
 .document-column,.document-sheet .form{grid-template-columns:minmax(0,1fr)}
+/* AD-7: links that stand on their own get a 44 px target; links inside a sentence keep the line height. */
+.skip, .sitefoot a, #ablation-source > a, td > a, .row > a { display: inline-flex; align-items: center; min-height: 44px; }
