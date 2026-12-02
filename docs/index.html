@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-AErfRFc/rI360oWltOih140EZqSws/pShIBxrbS+aVQ=' 'sha256-zERcaAfmHNbzscQuAu7dIoCThffDeZMkKFhnbU9uv70=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-AErfRFc/rI360oWltOih140EZqSws/pShIBxrbS+aVQ=' 'sha256-Ltfg5gAs85GrIfmE1Ez6Nf379MxhYg/CA6+XZfbVqpo=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste an Android accessibility bug report and see which details a developer needs are missing: TalkBack steps, app version, device, expected vs. actual. Runs offline in the browser.">
 <meta name="application-name" content="CueReport">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3006,7 +3006,8 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     steps: { label: "Steps to reproduce", multi: true, example: "1. Open the app\n2. Go to Settings\n3. Swipe right to the Save button", add: (v) => "\n\n### Steps to reproduce\n" + numbered(v) },
     srSteps: { label: "TalkBack steps", multi: true, example: "1. Turn on TalkBack\n2. Swipe right until Save has focus\n3. Double-tap", add: (v) => "\n\n### TalkBack steps\n" + numbered(v) },
     appVersion: { label: "App version", example: "24.8", add: (v) => "\nApp version: " + v },
-    device: { label: "Device and Android version", example: "Pixel 8, Android 14", add: (v) => "\nDevice: " + v },
+    // "Pixel 8, Android 14" becomes two lines so the draft lists the model and the Android version once each.
+    device: { label: "Device and Android version", example: "Pixel 8, Android 14", add: (v) => { const m = v.match(/^(.+?)[\s,;]+(Android\s*\d[\d.]*)$/i); return m ? "\nDevice: " + m[1] + "\nAndroid version: " + m[2] : "\nDevice: " + v; } },
     expectedActual: { label: "Expected and actual behaviour", multi: true, example: "Expected: TalkBack says \"Save, button\".\nActual: TalkBack says \"Button\".", add: (v) => "\n\n" + v },
     where: { label: "Screen or element", example: "Post list > three-dot menu button", add: (v) => "\nScreen: " + v },
     srSettings: { label: "Screen-reader settings", example: "TalkBack 15.0, speech rate 1.5x", add: (v) => "\nTalkBack settings: " + v },
@@ -3040,7 +3041,10 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
       field.setAttribute("aria-invalid", "true"); sound("validation-error"); field.focus(); return;
     }
     const body = $("#in-body");
-    body.value = body.value.replace(/\s+$/, "") + gap.add(v) + "\n";
+    const added = gap.add(v), text = body.value.replace(/\s+$/, "");
+    // One-line details go after the report's header lines, never after an Expected or Actual paragraph they would join.
+    const head = /^\n[^\n]/.test(added) ? (text.match(/^(?:(?:Report language|Platform): [^\n]*\n)*/) || [""])[0] : null;
+    body.value = head === null ? text + added + "\n" : head + added.slice(1) + "\n" + text.slice(head.length) + "\n";
     delete gapDraft[it.key];
     window.dispatchEvent(new CustomEvent("launch-step", { detail: 1 }));
     if (shownId) { shownId = null; exSel.value = ""; $("#ex-source").textContent = "Edited dataset issue."; }

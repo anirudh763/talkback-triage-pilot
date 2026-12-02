@@ -61,6 +61,31 @@ const summary = page => page.waitForFunction(() => (document.querySelector('#in-
       assert.equal(await page.locator('#gap-status').textContent(), 'Added TalkBack steps.');
     });
 
+    await edge('messy report: gap wording keeps names, finished draft has no leaks or repeats', browser, { viewport: { width: 390, height: 844 } }, async page => {
+      await page.goto(base + '/workbench');
+      await page.locator('#btn-clear').click();
+      await page.fill('#in-title', 'button dont talk');
+      await page.fill('#in-body', 'hey so when i use talkback on my samsung the checkout btn just says "button" lol. pls fix. happens every time since the last update');
+      await summary(page);
+      await page.locator('#gaps .gap[data-key="srSteps"] button').click();
+      assert.equal(await page.locator('#gap-srSteps-err').textContent(), 'Enter TalkBack steps.');
+      const answers = { steps: 'Open app\nGo to cart\nSwipe to checkout', srSteps: 'Turn on TalkBack\nSwipe right to Checkout', appVersion: '5.2', device: 'Samsung Galaxy S23, Android 14', expectedActual: 'Expected: TalkBack says "Checkout, button". Actual: TalkBack says "Button".', where: 'Cart > Checkout button', srSettings: 'TalkBack 15.0' };
+      for (let i = 0; i < 9; i++) {
+        const field = page.locator('#gaps :is(input,textarea):visible').first();
+        if (!(await field.count())) break;
+        const key = (await field.getAttribute('id')).replace(/^gap-/, '');
+        await field.fill(answers[key] || 'x');
+        await page.locator('#gaps .gap[data-key="' + key + '"] button').click();
+        if (key === 'srSteps') assert.equal(await page.locator('#gap-status').textContent(), 'Added TalkBack steps.');
+      }
+      const draft = await page.locator('#tpl').textContent();
+      const actual = draft.split('### Actual behavior')[1].split('###')[0];
+      assert.doesNotMatch(actual, /Screen:/, 'Actual behavior holds only what happens');
+      assert.match(draft, /### Where in the app\nCart > Checkout button/);
+      assert.equal((draft.match(/Android 14/g) || []).length - (draft.split('### Original report')[1].match(/Android 14/g) || []).length, 1, 'Android version appears once in the draft');
+      assert.match(draft, /- Device: Samsung Galaxy S23\n- Android version: Android 14/);
+    });
+
     await edge('huge and malformed input stays inert and inside the page', browser, {}, async page => {
       await page.goto(base + '/workbench');
       await page.fill('#in-title', '<img src=x onerror="window.pwned=1">');
