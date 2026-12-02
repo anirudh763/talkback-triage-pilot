@@ -1095,7 +1095,6 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
   }
   let inputTimer = null;
   ["#in-title", "#in-body"].forEach((s) => $(s).addEventListener("input", () => {
-    $("#compare-current").href = addressFor("ablation");
     invalidateExport();
     if (importController) stopIssueImport("Import cancelled because the report changed.");
     clearTimeout(inputTimer); inputTimer = setTimeout(() => updateChecklist(false), 150);
@@ -1118,13 +1117,10 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
     try {
       if(ticket!==ownershipEpoch)return;
       if (!loadExample("WP-20770")) throw Error();
-      $("#compare-current").href = addressFor("ablation");
       if ($("#demo-scenario").value === "missing") {
         $("#in-body").value = T.variant(BY_ID[shownId], "no_steps"); shownId = null; exSel.value = "";
         $("#ex-source").replaceChildren(h("a", { href: gh(BY_ID["WP-20770"]), target: "_blank", rel: "noopener" }, "WordPress #20770"), " · Derived sample: steps removed");
         setRouteState("check"); updateChecklist(true);
-        // This report has no steps left to remove, so Compare shows the public original beside it.
-        $("#compare-current").href = addressFor("ablation", new URLSearchParams({report: "WP-20770"}));
       }
       sound("demo"); status.textContent = "Check complete. " + lastResult.summary.present + " of " + lastResult.summary.required + " required details found. Compare to inspect the effect of removing steps.";
     } catch { sound("validation-error");status.textContent = "Sample could not be loaded. Retry Load scenario or paste a report."; }
@@ -1805,10 +1801,12 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
     const id = params.get("report");
     const stored = session.get();
     const own = lastResult ? currentReport() : stored && (stored.title || stored.body) ? stored : savedDraft;
-    const r = BY_ID[id] || (!id && own) || REPORTS.find(r => T.applies(r, "no_steps", r.chk)) || REPORTS[0];
+    // A tab report that is a public report with its steps already removed is compared with that public original.
+    const stripped = !id && own ? REPORTS.find(x => x.title === own.title && x.body !== own.body && T.variant(x, "no_steps") === own.body) : null;
+    const r = BY_ID[id] || stripped || (!id && own) || REPORTS.find(r => T.applies(r, "no_steps", r.chk)) || REPORTS[0];
     if (!r) { setStatus("#ablation-status", "No report. Paste a report or select a sample."); return; }
     const publicId = REPORTS.find(x => x.title === r.title && x.body === r.body)?.id;
-    select.value = id && BY_ID[id] ? id : own && !id ? "" : publicId || "";
+    select.value = id && BY_ID[id] ? id : stripped ? stripped.id : own && !id ? "" : publicId || "";
     const remove = $("#ablation-remove").checked;
     const cut = remove ? T.variant(r, "no_steps") : r.body;
     const original = PlatformChecks.analyze(r), modified = PlatformChecks.analyze({ ...r, body: cut });

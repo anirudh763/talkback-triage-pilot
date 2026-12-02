@@ -89,12 +89,12 @@ const summary = page => page.waitForFunction(() => /found|No report/.test(docume
       await page.waitForFunction(() => /found/.test(document.querySelector('#demo-status').textContent));
       const body = await page.inputValue('#in-body');
       await page.locator('#compare-current').click();
-      await page.waitForURL(/tool=ablation&report=WP-20770/);
+      await page.waitForURL(/tool=ablation/);
       await page.goBack();
       await page.waitForURL(base + '/workbench');
       assert.equal(await page.inputValue('#in-body'), body);
       await page.goForward();
-      await page.waitForURL(/tool=ablation&report=WP-20770/);
+      await page.waitForURL(/tool=ablation/);
       assert.doesNotMatch(await page.locator('#ablation-check').textContent(), /No steps removed/);
     });
 

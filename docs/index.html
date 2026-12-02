@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-AErfRFc/rI360oWltOih140EZqSws/pShIBxrbS+aVQ=' 'sha256-/vnhIWqQUzmQ+NbBeuscbEFIARZJ7FS/6OiJqZL8WSw=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-AErfRFc/rI360oWltOih140EZqSws/pShIBxrbS+aVQ=' 'sha256-S9uJvBdOuSTdZ0CPlqK+DvOBQfs+XRsAmddwhg8NVCw=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste an Android accessibility bug report and see which details a developer needs are missing: TalkBack steps, app version, device, expected vs. actual. Runs offline in the browser.">
 <meta name="application-name" content="CueReport">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3256,7 +3256,6 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
   }
   let inputTimer = null;
   ["#in-title", "#in-body"].forEach((s) => $(s).addEventListener("input", () => {
-    $("#compare-current").href = addressFor("ablation");
     invalidateExport();
     if (importController) stopIssueImport("Import cancelled because the report changed.");
     clearTimeout(inputTimer); inputTimer = setTimeout(() => updateChecklist(false), 150);
@@ -3279,13 +3278,10 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     try {
       if(ticket!==ownershipEpoch)return;
       if (!loadExample("WP-20770")) throw Error();
-      $("#compare-current").href = addressFor("ablation");
       if ($("#demo-scenario").value === "missing") {
         $("#in-body").value = T.variant(BY_ID[shownId], "no_steps"); shownId = null; exSel.value = "";
         $("#ex-source").replaceChildren(h("a", { href: gh(BY_ID["WP-20770"]), target: "_blank", rel: "noopener" }, "WordPress #20770"), " · Derived sample: steps removed");
         setRouteState("check"); updateChecklist(true);
-        // This report has no steps left to remove, so Compare shows the public original beside it.
-        $("#compare-current").href = addressFor("ablation", new URLSearchParams({report: "WP-20770"}));
       }
       sound("demo"); status.textContent = "Check complete. " + lastResult.summary.present + " of " + lastResult.summary.required + " required details found. Compare to inspect the effect of removing steps.";
     } catch { sound("validation-error");status.textContent = "Sample could not be loaded. Retry Load scenario or paste a report."; }
@@ -3966,10 +3962,12 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     const id = params.get("report");
     const stored = session.get();
     const own = lastResult ? currentReport() : stored && (stored.title || stored.body) ? stored : savedDraft;
-    const r = BY_ID[id] || (!id && own) || REPORTS.find(r => T.applies(r, "no_steps", r.chk)) || REPORTS[0];
+    // A tab report that is a public report with its steps already removed is compared with that public original.
+    const stripped = !id && own ? REPORTS.find(x => x.title === own.title && x.body !== own.body && T.variant(x, "no_steps") === own.body) : null;
+    const r = BY_ID[id] || stripped || (!id && own) || REPORTS.find(r => T.applies(r, "no_steps", r.chk)) || REPORTS[0];
     if (!r) { setStatus("#ablation-status", "No report. Paste a report or select a sample."); return; }
     const publicId = REPORTS.find(x => x.title === r.title && x.body === r.body)?.id;
-    select.value = id && BY_ID[id] ? id : own && !id ? "" : publicId || "";
+    select.value = id && BY_ID[id] ? id : stripped ? stripped.id : own && !id ? "" : publicId || "";
     const remove = $("#ablation-remove").checked;
     const cut = remove ? T.variant(r, "no_steps") : r.body;
     const original = PlatformChecks.analyze(r), modified = PlatformChecks.analyze({ ...r, body: cut });
