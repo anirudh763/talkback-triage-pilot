@@ -23,7 +23,7 @@ Screenshots before and after are in [assets/usable-20261202](assets/usable-20261
 
 ## User council
 
-Four people walked the same build, each with their own goal. The council was run by hand; it was not a study with real users.
+Four simulated personas walked the same build with a scripted browser, each with its own goal. The script measured positions, Tab stops and accessible names. These are not real users, and no screen reader was used.
 
 **First-time visitor on a phone (390 × 844).** Overview has one card and one button, which is clear. On Workbench the tab labels broke onto two lines ("Compare / steps", 67 px tall). The report box starts 729 px down, below the sample controls, so the first screen shows tools before the report. The box is pre-filled with a sample, so pasting my own report needs Clear first.
 
@@ -36,8 +36,8 @@ Four people walked the same build, each with their own goal. The council was run
 ### How users can use this conveniently (ranked)
 
 1. **Nothing on screen should lead nowhere.** No dead link, no form that cannot deliver, no message naming a missing control. Done; AD-3, AD-4.
-2. **Each Add button names its detail.** "Add to report" now carries the detail name as its description. Done; AD-8.
-3. **Results should match what the button says.** Compare after the steps-removed sample now shows the original beside the version without steps. Done; AD-8.
+2. **Each Add button names its detail.** Each "Add to report" button now has `aria-describedby` pointing at its detail name. Done; AD-8.
+3. **Results should match what the button says.** A tab report that is a public report with its steps removed is now compared with that public original, whether Compare is opened from the sample, the tab or after a reload. Done; AD-8.
 4. **Tabs stay readable on a phone.** Tab labels stay on one line. Done; AD-7.
 5. **Plain labels, one main action.** The narrating guide and fake YAML are gone; "Load scenario" is a normal button, so Copy draft is the only primary action. Done; AD-7.
 6. **Proper nouns stay correct in messages.** "Added device and Android version." Done; AD-7.
@@ -47,9 +47,9 @@ Four people walked the same build, each with their own goal. The council was run
 
 ## Council review of the finished UI
 
-Recorded after the fixes, from the same four walks on the final branch build.
+The same scripted walks were rerun on the final branch build (commit after "Compare a steps-removed public report…").
 
-- **Phone visitor:** the tabs fit on one line at 390 px. At 320 px "Examples" moves to a second row, but each label stays whole. The report box is still below the sample tools (item 8).
-- **Expert:** "Load scenario" reads as an ordinary action. Compare after the steps-removed sample now shows a real difference.
-- **Screen-reader user:** each Add button is announced with its detail. Settings import now says "Opened in Workbench. The saved copy is kept.", or that no earlier draft exists.
-- **Maintainer:** Settings links only to things the host serves. The early-access button appears only when an endpoint is configured.
+- **Phone visitor (390 × 844):** all three Workbench tabs are 44 px tall on one row (they were 67 px). The report box starts 706 px down (it was 729 px), still below the sample tools (item 8).
+- **Expert:** still 11 Tab stops from the Workbench heading to the report text (item 9). "Load scenario" is a plain button. Compare after the steps-removed sample shows the steps as Found → Not found.
+- **Keyboard and screen-reader persona:** the seven Add buttons now carry distinct descriptions (for example "Add to report | App version"). This was measured from `aria-describedby`; it was not heard through a screen reader.
+- **Maintainer:** the GitHub issue check shows only the real dry-run preview. Settings links only to routes this host serves, and the early-access button needs a configured endpoint.
