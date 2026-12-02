@@ -43,7 +43,7 @@
   const SCREEN = "(?:screen|page|tab|dialog|menu|view|form|list|section|panel|sheet|bar|player|editor|picker|settings)";
   const NAV = "(?:go(?:es)? to|navigate to|switch to|open|opens|opening|select|tap(?: on)?|in|on|from|to)";
   const WHERE = [
-    { re: /^[ \t]*(?:#{1,6}[ \t]*)?\**(?:screen|element|where|location)\**[ \t]*:\**[ \t]*([^\n]{2,60})/im },
+    { re: /^[ \t]*(?:#{1,6}[ \t]*)?\**(?:screen|element|where|location)\**[ \t]*:\**[ \t]*([^\n]{2,60})(?<locationTail>[^\n]*)/im },
     { re: new RegExp("\\b(" + NAV + "[ \\t]+the[ \\t]+(?:[`\"“']?[\\w-]+[`\"”']?[ \\t]+){1,3}" + SCREEN + ")\\b", "i") },
     { re: new RegExp("\\b" + NAV + "[ \\t]+(?:the[ \\t]+)?([\"“][^\"”\\n]{1,30}[\"”](?:[ \\t]+" + SCREEN + ")?)", "i"), named: true },
     { re: /\b((?:the[ \t]+)?[`"“'][^`"”'\n]{1,30}[`"”'][ \t]+(?:screen|page|tab|dialog|menu|view|button|field|link|checkbox|switch|toggle|slider|icon|item))\b/i },
@@ -63,8 +63,13 @@
     return null;
   };
   // like first(), but tries every match of each pattern, not only the first one
-  const firstOfAll = (list, text, ok) => {
-    for (const r of list) for (const m of text.matchAll(new RegExp(r.source, r.flags.replace("g", "") + "g"))) { const v = (m[1] || m[0]).trim(); if (!ok || ok(v)) return v; }
+  const firstOfAll = (list, text, ok, select = (_, value) => value) => {
+    for (const r of list) {
+      for (const match of text.matchAll(new RegExp(r.source, r.flags.replace("g", "") + "g"))) {
+        const value = (match[1] || match[0]).trim();
+        if (!ok || ok(value)) return select(match, value);
+      }
+    }
     return null;
   };
   // "to the Post list screen" -> "Post list screen"; a bare "the button" names nothing and is rejected
@@ -240,12 +245,19 @@
       exp && !act ? "Say what happens now, and quote what TalkBack announces." : act && !exp ? "Say what should happen instead." : "Say what should happen and what happens now, quoting what TalkBack announces.");
 
     // 6. the screen or element
-    let whereRaw = null;
+    let location = null;
     for (const w of WHERE) {
-      whereRaw = firstOfAll([w.re], all, w.named ? (v) => !NOT_A_SCREEN.test(v.replace(/["“”]/g, "").trim()) : namesSomething);
-      if (whereRaw) break;
+      const accepts = w.named ? (value) => !NOT_A_SCREEN.test(value.replace(/["“”]/g, "").trim()) : namesSomething;
+      location = firstOfAll([w.re], all, accepts, (match, value) => {
+        const preview = cleanWhere(value);
+        const tail = match.groups?.locationTail;
+        // Keep the existing recognition and checklist excerpt. The draft uses the full evidence.
+        const text = tail === undefined ? preview : (match[1] + tail).trim();
+        return {preview, text};
+      });
+      if (location) break;
     }
-    const where = whereRaw ? cleanWhere(whereRaw) : null;
+    const where = location?.preview;
     add("where", "Screen or element", where ? "present" : "notfound", where,
       "Name the screen and the control, e.g. Post list > three-dot menu button.");
 
@@ -261,7 +273,7 @@
       partial: req.filter((x) => x.status === "partial").length,
       notFound: req.filter((x) => x.status === "notfound").length,
     };
-    const tpl = template({ title, body, raw, items, stepLines, appV, andV, dev, srName });
+    const tpl = template({ title, body, raw, items, stepLines, appV, andV, dev, srName, location: location?.text });
     return { items, summary, truncated, template: tpl, text: tpl.map((s) => s.text).join("") };
   }
 
@@ -289,7 +301,7 @@
     if (by.srSettings.status === "present") t(x.body.split("\n").filter((line) => SR_SETTINGS.test(line)).map((line) => line.trim()).join("; ")); else opt("speech rate, verbosity, font or display size");
 
     t("\n\n### Where in the app\n");
-    val(by.where.found, "screen and element, e.g. Post list > three-dot menu button");
+    val(x.location, "screen and element, e.g. Post list > three-dot menu button");
 
     t("\n\n### Steps to reproduce\n");
     let n = 1;
