@@ -41,7 +41,7 @@ One commit each, as in the table above.
 ### Task 7: Compare opens the public original after a sample loads (AD-8)
 
 - Test: after "Steps removed" and Compare, `#ablation-check` must not say "No steps removed".
-- Fix: `#run-demo` points `#compare-current` at `/workbench?tool=ablation&report=WP-20770`, the public ID (AD-5 allows public IDs in URLs).
+- Fix (revised after review): `renderAblation`, which every Compare path goes through, recognises a tab report that is a public report with its steps already removed and compares it with that public original. A first fix that only changed the Compare link missed the tab and reload paths.
 
 ### Task 8: Workbench copy and one primary action (AD-7)
 
@@ -60,3 +60,11 @@ One commit each, as in the table above.
 3. Running the scenario with "Original reproduction steps" and then Compare must still compare original and steps removed.
 4. At 600–999 px the breadcrumb row is still shown and its text is aligned.
 5. Dark theme: the range accent must keep contrast with the dark canvas.
+
+### Tasks 10–13 (added after the user council and the finished-UI review)
+
+- **Task 10 (council #2, AD-8):** each Add to report button carries `aria-describedby` pointing at its detail name. Test: the walk fails when two Add buttons share name and description.
+- **Task 11 (council #4, AD-7):** tab labels stay on one line, and phone tabs share one row. Test: tab height at most 48 px; one tab row from 390 px.
+- **Task 12 (AD-6):** Settings import reads only an earlier saved copy on static hosts, never this tab's working draft. Test: `test/usable-edges.e2e.cjs` "empty report" case.
+- **Task 13 (AD-7):** with the wide-screen breadcrumb hidden, the main column keeps 32 px top space. Test: the H1 is at least 24 px from the top.
+- **Edges (owner request):** `test/usable-edges.e2e.cjs` covers empty, huge and malformed input; old and unknown addresses; reload and Back/Forward; offline; and 320 px dark with reduced motion by keyboard. `test/smoke-live.cjs` checks a hosted build.

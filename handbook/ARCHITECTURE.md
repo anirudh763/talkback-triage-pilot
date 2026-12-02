@@ -19,7 +19,7 @@ The spine below fixes the rules that keep changes consistent. It was derived fro
 
 - **Build:** a pipes-and-filters build. `scripts/build.js` reads `src/` (HTML template, CSS, scripts), `data/` and `results/` and writes one self-contained `docs/index.html` plus fonts, icons, manifest and service worker. Every inline script is listed by SHA-256 in the page's Content Security Policy.
 - **Runtime:** functional core, imperative shell. `src/checker.js` and `src/core.js` are pure and deterministic (report text in, findings out). The shell in `src/app.html` and the `src/*.js` add-ons reads the DOM, calls the core, renders, and owns storage and routing.
-- **Hosts:** the same `docs/` bundle runs on three hosts. The host tells the page what it can do through `<meta>` tags; the page never guesses.
+- **Hosts:** the same `docs/` bundle runs on static hosts (Vercel, GitHub Pages, `scripts/serve.js`) and on the optional local Python server. The host tells the page what it can do through `<meta>` tags; the page never guesses.
 
 ```mermaid
 flowchart LR
@@ -78,19 +78,19 @@ flowchart LR
 
 - **Binds:** `sessionStorage`, `localStorage`, the server workspace.
 - **Prevents:** one tab overwriting another, or old drafts reappearing without the user asking.
-- **Rule:** the working draft lives in the tab (`sessionStorage`). Named saves, profiles, theme and sound settings live in `localStorage` under `cuereport_` keys. Server records exist only through `WorkspaceStore` on a server host. Moving text between scopes is an explicit user action that keeps the source copy.
+- **Rule:** the working draft lives in the tab (`sessionStorage`). Named saves, profiles, theme and sound settings live in `localStorage` under keys prefixed `cuereport_` or `cuereport:`. Server records exist only through `WorkspaceStore` on a server host. Moving text between scopes is an explicit user action that keeps the source copy.
 
 ### AD-7 — One visual system and one primary action per screen [ADOPTED]
 
 - **Binds:** `src/*.css`, screen markup and copy.
 - **Prevents:** stray colours, fonts or components, and screens where several actions compete.
-- **Rule:** use the existing tokens (cascade order in `build.js`: `ui.css`, then `app.css`, `product.css`, `pwa.css`, `routes.css`, `server-workspace.css`). Add no colour, font or dependency. Light is the default. Each screen has at most one `.primary` action. Copy follows the owner rule in `AGENTS.md`: labels, factual status and actionable errors, with nothing that narrates the interface.
+- **Rule:** use the existing tokens (cascade order in `build.js`: `ui.css`, then `app.css`, `product.css`, `pwa.css`, `routes.css`, `server-workspace.css`). Add no colour, font or dependency. Light is the default. Each screen has at most one `.primary` action (checked on static hosts by `test/usable.e2e.cjs`). Copy follows the owner rule in `AGENTS.md`: labels, factual status and actionable errors, with nothing that narrates the interface.
 
 ### AD-8 — The main flow is linear and is the acceptance gate
 
 - **Binds:** Overview, Workbench (report, checks, draft) and `test/usable.e2e.cjs`.
 - **Prevents:** a release where the reporter cannot get from first load to a finished draft.
-- **Rule:** first load, then Open Workbench, paste or edit a report, add each missing detail, Go to draft, and Copy or Download Markdown. All of it must work by keyboard at 390 and 1440 px, in light and dark, with no console error, no 404, no duplicate visible link, no page-level sideways scroll and zero axe violations. `test/usable.e2e.cjs` enforces this and runs in `npm run test:e2e`.
+- **Rule:** first load, then Open Workbench, paste or edit a report, add each missing detail, Go to draft, and Copy or Download Markdown. All of it must work by keyboard at 320, 390 and 1440 px, in light and dark, with no console error, no 404, no duplicate visible link, no page-level sideways scroll and zero axe violations. `test/usable.e2e.cjs` enforces this and runs in `npm run test:e2e`.
 
 ## Consistency conventions
 
