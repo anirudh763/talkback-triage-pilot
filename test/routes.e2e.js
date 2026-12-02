@@ -570,7 +570,8 @@ const overflow = (page) => page.evaluate(() => document.scrollingElement.scrollW
     await page.locator('#gaps .gap[data-key="device"]').getByRole("button", { name: "Add to report" }).click();
     await page.waitForTimeout(80);
     const after = await page.inputValue("#in-body");
-    ok(after.startsWith(before.replace(/\s+$/, "")) && /\nDevice: Pixel 8, Android 14\n$/.test(after), "Add to report appends the reporter's own words and keeps the original text");
+    // One-line details go above the report text (not after an Actual paragraph); removing that one line gives back the original exactly.
+    ok(/^(?:[^\n]*\n)*?Device: Pixel 8, Android 14\n/.test(after) && after.replace("Device: Pixel 8, Android 14\n", "").replace(/\s+$/, "") === before.replace(/\s+$/, ""), "Add to report adds the reporter's own words on a line of their own and keeps the original text");
     ok((await page.getAttribute('#checklist li[data-key="device"]', "data-status")) === "present" && (await page.locator('#gaps .gap[data-key="device"]').count()) === 0, "the report is re-checked: the device is now found and its prompt is gone");
     ok(/Added device and Android version\./.test(await page.textContent("#gap-status")), "the result is announced: " + (await page.textContent("#gap-status")));
     ok(await page.evaluate(() => location.pathname === "/workbench" && !location.search && !location.hash), "the edited report is no longer the dataset report in the URL");
