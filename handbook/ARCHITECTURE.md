@@ -1,4 +1,124 @@
+---
+name: cuereport
+type: architecture-spine
+purpose: build-substrate
+altitude: feature
+paradigm: build-time single-file bundle; functional core, imperative shell; host capabilities declared by the server
+scope: the CueReport web app (src/, scripts/build.js, docs/, scripts/serve.js, tools/http_server.py) and how its screens, storage and hosts fit together
+status: final
+created: '2026-12-02'
+updated: '2026-12-02'
+sources: [README.md, handbook/DESIGN.md, AGENTS.md, scripts/build.js, scripts/serve.js, vercel.json, tools/http_server.py, src/app.html, src/server-workspace.js]
+---
+
 # CueReport architecture
+
+The spine below fixes the rules that keep changes consistent. It was derived from the code as it stands on 2 December 2026. The sections after it are the earlier narrative description and still apply where they do not conflict.
+
+## Design paradigm
+
+- **Build:** a pipes-and-filters build. `scripts/build.js` reads `src/` (HTML template, CSS, scripts), `data/` and `results/` and writes one self-contained `docs/index.html` plus fonts, icons, manifest and service worker. Every inline script is listed by SHA-256 in the page's Content Security Policy.
+- **Runtime:** functional core, imperative shell. `src/checker.js` and `src/core.js` are pure and deterministic (report text in, findings out). The shell in `src/app.html` and the `src/*.js` add-ons reads the DOM, calls the core, renders, and owns storage and routing.
+- **Hosts:** the same `docs/` bundle runs on three hosts. The host tells the page what it can do through `<meta>` tags; the page never guesses.
+
+```mermaid
+flowchart LR
+  subgraph Build
+    SRC[src/ template, CSS, shell scripts] --> B[scripts/build.js]
+    CORE[src/checker.js, src/core.js] --> B
+    DATA[data/, results/] --> B
+    B --> DOCS[docs/index.html + assets]
+  end
+  subgraph Hosts
+    DOCS --> STATIC[Static: Vercel, GitHub Pages, scripts/serve.js]
+    DOCS --> PY[Local server: tools/http_server.py]
+  end
+  PY -. injects meta cuereport-local-runtime, server-persistence .-> PAGE
+  STATIC --> PAGE[Browser page]
+  PAGE -->|report text| CHECK[Checker core]
+  CHECK -->|findings| PAGE
+  PAGE -->|explicit copy or download| USER[Reporter]
+  PAGE -->|user-started fetch, public issue only| GH[api.github.com]
+  PAGE -->|explicit save, server host only| API[/api on local server/]
+```
+
+## Invariants and rules
+
+### AD-1 — The checker core is a study artefact [ADOPTED]
+
+- **Binds:** `src/checker.js`, `src/core.js`, `data/`, `results/`.
+- **Prevents:** interface work silently changing the rules or the study numbers.
+- **Rule:** UI changes call the core and never edit it. A core change needs a failing unit test that proves a rule defect, and `test/redos.test.js` must still pass.
+
+### AD-2 — `src/` is the source; `docs/` is generated and committed [ADOPTED]
+
+- **Binds:** everything under `docs/`.
+- **Prevents:** a hand edit to the served page that the next build erases, or a CSP hash that no longer matches.
+- **Rule:** edit `src/`, run `node scripts/build.js`, commit both. `git diff --exit-code -- docs/` must be clean after a rebuild.
+
+### AD-3 — One route table per host, and the page links only to routes its host serves [ADOPTED]
+
+- **Binds:** `scripts/serve.js` `appRoutes`, `vercel.json` rewrites, `tools/http_server.py` `ROUTES`, every `href` in `src/`.
+- **Prevents:** links that 404 on one host and work on another.
+- **Rule:** the canonical screens are `/overview`, `/workbench`, `/reports` and `/settings`, with `?tool=` and `?view=` for sub-views; legacy hash routes normalise to them. A link to a route that only one host serves (such as `/system`, served only by the local Python server) is rendered only when that host's capability meta tag is present.
+
+### AD-4 — Host capabilities gate controls and copy
+
+- **Binds:** every control, link or message that depends on a server, an endpoint or a configured service (server saves, diagnostics, early-access delivery, cloud sync).
+- **Prevents:** controls that do nothing, forms that cannot deliver, and messages that name buttons the host does not have.
+- **Rule:** read the capability once from the host (`meta[name="server-persistence"]`, `meta[name="cuereport-local-runtime"]`, `meta[name="early-access-endpoint"]`, `WorkspaceStore.state.enabled`). When it is absent, hide the control and word messages so they name only controls that exist on this host.
+
+### AD-5 — Private report text leaves the browser only by an explicit user action [ADOPTED]
+
+- **Binds:** URLs, share links, GitHub hand-off, imports, telemetry.
+- **Prevents:** report text leaking through an address bar, a referrer or a background request.
+- **Rule:** URLs carry only unchanged public dataset IDs. Text leaves only through Copy, Download, an explicit server save on a server host, or text the user pastes into GitHub. GitHub import is an inbound, user-started `GET` to `api.github.com`, bounded to 10 s and 256 KiB. The CSP `connect-src` stays `'self' https://api.github.com`.
+
+### AD-6 — Storage scopes are fixed and never merged silently [ADOPTED]
+
+- **Binds:** `sessionStorage`, `localStorage`, the server workspace.
+- **Prevents:** one tab overwriting another, or old drafts reappearing without the user asking.
+- **Rule:** the working draft lives in the tab (`sessionStorage`). Named saves, profiles, theme and sound settings live in `localStorage` under `cuereport_` keys. Server records exist only through `WorkspaceStore` on a server host. Moving text between scopes is an explicit user action that keeps the source copy.
+
+### AD-7 — One visual system and one primary action per screen [ADOPTED]
+
+- **Binds:** `src/*.css`, screen markup and copy.
+- **Prevents:** stray colours, fonts or components, and screens where several actions compete.
+- **Rule:** use the existing tokens (cascade order in `build.js`: `ui.css`, then `app.css`, `product.css`, `pwa.css`, `routes.css`, `server-workspace.css`). Add no colour, font or dependency. Light is the default. Each screen has at most one `.primary` action. Copy follows the owner rule in `AGENTS.md`: labels, factual status and actionable errors, with nothing that narrates the interface.
+
+### AD-8 — The main flow is linear and is the acceptance gate
+
+- **Binds:** Overview, Workbench (report, checks, draft) and `test/usable.e2e.cjs`.
+- **Prevents:** a release where the reporter cannot get from first load to a finished draft.
+- **Rule:** first load, then Open Workbench, paste or edit a report, add each missing detail, Go to draft, and Copy or Download Markdown. All of it must work by keyboard at 390 and 1440 px, in light and dark, with no console error, no 404, no duplicate visible link, no page-level sideways scroll and zero axe violations. `test/usable.e2e.cjs` enforces this and runs in `npm run test:e2e`.
+
+## Consistency conventions
+
+| Concern | Convention |
+| --- | --- |
+| Element IDs | Existing IDs are part of the test contract; rename only with the tests that use them. |
+| Status messages | One `role="status"` element per area, set through `setStatus`; sentence case that keeps proper nouns such as Android and TalkBack. |
+| Errors | Name the field and the fix; focus the field; keep the user's text. |
+| Accessibility | Native controls, visible labels, 44 px targets, H1 focus on route change. Automated axe results are not a screen-reader study. |
+| Tests | Each bug fix gets a test that fails first. Assertions are never loosened; changed assertions are listed in the PR. |
+
+## Stack
+
+| Name | Version |
+| --- | --- |
+| Node.js (build, static server, tests) | 18 or later; CI uses 22 |
+| Playwright (browser tests) | ^1.47.0 |
+| axe-core | ^4.10.0 |
+| Python (optional local server) | 3.13 in CI |
+
+## Deferred
+
+- **Hosted backend:** no deployed API, queue or account service; the Python server is local only. The decision waits for real reporter use.
+- **Cloud sync and early-access delivery:** the code exists but is unconfigured. It stays hidden until an endpoint is configured (AD-4).
+- **Checker coverage beyond English patterns:** waits for study evidence (AD-1).
+- **Human screen-reader verification:** needs a person; automation does not replace it.
+
+## Earlier description
 
 ## Running system
 
