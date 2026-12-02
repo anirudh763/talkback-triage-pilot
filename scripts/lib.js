@@ -1,4 +1,4 @@
-// Shared helpers for the command-line scripts. No dependencies beyond Node.js 18+.
+// Shared helpers for the command-line scripts. No dependencies beyond Node.js 22+.
 "use strict";
 const { createHash } = require("node:crypto");
 const fs = require("fs");
