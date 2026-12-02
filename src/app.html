@@ -875,10 +875,12 @@ steps:
       field, err,
       h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => addGap(it, field, err, g) }, "Add to report")));
   }
+  // Lowercase only the first letter so names such as Android and TalkBack keep their capitals.
+  const sentenceCase = (label) => label.charAt(0).toLowerCase() + label.slice(1);
   function addGap(it, field, err, gap) {
     const v = field.value.trim();
     if (!v) {
-      err.textContent = "Enter " + gap.label.toLowerCase() + "."; err.hidden = false;
+      err.textContent = "Enter " + sentenceCase(gap.label) + "."; err.hidden = false;
       field.setAttribute("aria-invalid", "true"); sound("validation-error"); field.focus(); return;
     }
     const body = $("#in-body");
@@ -889,7 +891,7 @@ steps:
     if (current() === "check") setRouteState("check");
     updateChecklist(true);
     const now = lastResult.items.find((x) => x.key === it.key);
-    setStatus("#gap-status", now && now.status === "present" ? "Added " + gap.label.toLowerCase() + "."
+    setStatus("#gap-status", now && now.status === "present" ? "Added " + sentenceCase(gap.label) + "."
       : "Added. Detail still incomplete.");
     if (lastResult.summary.present === lastResult.summary.required) setStatus("#gap-status", "All required details recognized. Review draft.");
     sound("repair");
