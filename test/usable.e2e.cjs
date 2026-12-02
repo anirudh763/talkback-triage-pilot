@@ -33,7 +33,9 @@ async function crawl(browser, base, width, theme, links) {
       const crumbs = [...document.querySelectorAll('.crumbs li > *')].filter(visible).map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
       const ranges = [...document.querySelectorAll('.screen:not([hidden]) input[type=range]')].filter(visible).map(i => getComputedStyle(i).accentColor);
       const primaries = [...document.querySelectorAll('.screen:not([hidden]) .primary')].filter(visible).map(name);
-      return { links, crumbs, ranges, primaries, text: document.querySelector('.screen:not([hidden])').innerText, scrollWidth: document.documentElement.scrollWidth,
+      // A button stretched across a wide card reads as a banner, not an action.
+      const stretched = innerWidth >= 1000 ? [...document.querySelectorAll('.screen:not([hidden]) button')].filter(visible).filter(b => b.getBoundingClientRect().width > 400).map(name) : [];
+      return { links, crumbs, ranges, primaries, stretched, text: document.querySelector('.screen:not([hidden])').innerText, scrollWidth: document.documentElement.scrollWidth,
         endpoint: document.querySelector('meta[name="early-access-endpoint"]')?.content || '' };
     });
     check(seen.scrollWidth <= width, `${where(route)}: page scrolls sideways (${seen.scrollWidth}px)`);
@@ -46,6 +48,7 @@ async function crawl(browser, base, width, theme, links) {
     for (const [key, n] of counts) check(n === 1, `${where(route)}: ${n} visible links "${key}"`);
     const narrated = seen.text.match(narration) || [];
     check(!narrated.length, `${where(route)}: text narrates the interface: ${narrated.join(', ')}`);
+    check(!seen.stretched.length, `${where(route)}: buttons stretched across the card: ${seen.stretched.join(', ')}`);
     check(seen.primaries.length <= 1, `${where(route)}: ${seen.primaries.length} primary actions: ${seen.primaries.join(', ')}`);
     check(!seen.crumbs.length || Math.max(...seen.crumbs) - Math.min(...seen.crumbs) <= 2, `${where(route)}: breadcrumb items are not aligned`);
     for (const accent of seen.ranges) check(accent !== 'auto', `${where(route)}: range input uses the browser default colour`);
