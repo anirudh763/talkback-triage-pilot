@@ -36,8 +36,9 @@ async function crawl(browser, base, width, theme, links) {
       // A button stretched across a wide card reads as a banner, not an action.
       const stretched = innerWidth >= 1000 ? [...document.querySelectorAll('.screen:not([hidden]) button')].filter(visible).filter(b => b.getBoundingClientRect().width > 400).map(name) : [];
       const wrappedTabs = [...document.querySelectorAll('.context-tabs a')].filter(visible).filter(a => a.getBoundingClientRect().height > 48).map(name);
+      const tabRows = new Set([...document.querySelectorAll('.context-tabs a')].filter(visible).map(a => Math.round(a.getBoundingClientRect().top))).size;
       const h1Top = Math.round([...document.querySelectorAll('main h1')].find(visible)?.getBoundingClientRect().top ?? 99);
-      return { links, crumbs, ranges, primaries, stretched, wrappedTabs, h1Top, text: document.querySelector('.screen:not([hidden])').innerText, scrollWidth: document.documentElement.scrollWidth,
+      return { links, crumbs, ranges, primaries, stretched, wrappedTabs, h1Top, tabRows, text: document.querySelector('.screen:not([hidden])').innerText, scrollWidth: document.documentElement.scrollWidth,
         endpoint: document.querySelector('meta[name="early-access-endpoint"]')?.content || '' };
     });
     check(seen.scrollWidth <= width, `${where(route)}: page scrolls sideways (${seen.scrollWidth}px)`);
@@ -52,6 +53,7 @@ async function crawl(browser, base, width, theme, links) {
     check(!narrated.length, `${where(route)}: text narrates the interface: ${narrated.join(', ')}`);
     check(!seen.stretched.length, `${where(route)}: buttons stretched across the card: ${seen.stretched.join(', ')}`);
     check(!seen.wrappedTabs.length, `${where(route)}: tab labels wrap onto two lines: ${seen.wrappedTabs.join(', ')}`);
+    if (width >= 390) check(seen.tabRows <= 1, `${where(route)}: tabs spread over ${seen.tabRows} rows`);
     check(seen.h1Top >= 24, `${where(route)}: heading touches the top edge (${seen.h1Top}px)`);
     check(seen.primaries.length <= 1, `${where(route)}: ${seen.primaries.length} primary actions: ${seen.primaries.join(', ')}`);
     check(!seen.crumbs.length || Math.max(...seen.crumbs) - Math.min(...seen.crumbs) <= 2, `${where(route)}: breadcrumb items are not aligned`);
