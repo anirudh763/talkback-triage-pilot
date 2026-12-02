@@ -4,7 +4,7 @@ Run `npm start` from the repository root and open the Workbench URL it prints. T
 
 | Time | Action | What you should see |
 | --- | --- | --- |
-| 0–20 s | In **Workbench**, open **Sample scenario**, choose **Steps removed**, and press **Run Interactive Demo**. If you see a replacement prompt, confirm it in a fresh demo tab. | CueReport loads the step-removed variant of public WordPress issue #20770. The offline checker finds **4 of 6** required details. |
+| 0–20 s | In **Workbench**, open **Sample scenario**, choose **Steps removed**, and press **Load scenario**. If you see a replacement prompt, confirm it in a fresh demo tab. | CueReport loads the step-removed variant of public WordPress issue #20770. The offline checker finds **4 of 6** required details. |
 | 20–45 s | In **Checks**, find **TalkBack steps**, enter the demo text below, and press its **Add to report** button. | The TalkBack steps appear under their own heading in the report. The live status announces the repair and the checker updates. This text is supplied for the demo. For a real report use gestures the reporter actually performed. |
 | 45–65 s | Choose **Go to draft** within Workbench. Review the added section and any remaining `[ADD: ...]` prompts. | The Markdown draft retains the report’s details and makes missing information visible. |
 | 65–90 s | Choose **Download Markdown**. Open `talkback-report-draft.md` and find the added TalkBack section. | The browser downloads a local file. The offline workflow sends no report or model request. |

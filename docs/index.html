@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-0Y5mqlnNjHUfGP2Jv08en41fEj2oKhz2tL6NRkDH+ts=' 'sha256-nKkQJHhIQHBdMf+akCbp68uucYNe4L5YwHjVwOj05xA=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-p50hPdlHKuJPXqjE+T37g1UBkXhxkKxrpHxSWgRsWbA=' 'sha256-r7jXqgM4EHDByO5KoqCBxVapWh+bCWjMQU/1OOg28jA=' 'sha256-n/UZqgDZdjtgg9g38P824HZUDcX892d4HhirWvYJK6Q=' 'sha256-w1i75Zy84xp6UMNMDJFkwGMVesQfo+ZMLnex/Qfxciw=' 'sha256-o78Ob4QHruVO20npRg63R5Mmo3ZgiaDe4UOVbGEyazs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste an Android accessibility bug report and see which details a developer needs are missing: TalkBack steps, app version, device, expected vs. actual. Runs offline in the browser.">
 <meta name="application-name" content="CueReport">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -108,7 +108,7 @@ p { margin: 0; }
 .main-col { min-width: 0; display: flex; flex-direction: column; }
 .loc { min-height: 52px; width: 100%; max-width: 1440px; margin: 0 auto; padding: 8px var(--s5); display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
 .menu-btn { display: none; }
-.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 6px; font-size: .8125rem; color: var(--fg-muted); }
+.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: .8125rem; color: var(--fg-muted); }
 .crumbs li + li::before { content: "/"; margin-right: 6px; color: var(--fg-muted); }
 .crumbs a { display: inline-flex; align-items: center; min-height: var(--target); color: var(--fg-muted); }
 .crumbs [aria-current="page"] { color: var(--fg); }
@@ -151,6 +151,7 @@ main { padding: 8px 16px 24px; flex: 1; width: 100%; max-width: 1440px; margin: 
 
 /* ---------- shared pieces ---------- */
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.stack > .btn { justify-self: start; }
 .row { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; }
 .pad { padding: var(--s3); }
 .box-header { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
@@ -168,6 +169,7 @@ legend { font-weight: 700; padding: 0 4px; }
 .opts { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .opts label { display: inline-flex; gap: 8px; align-items: center; font-weight: 400; min-height: var(--target); }
 input[type="radio"], input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+input[type="range"] { accent-color: var(--accent); }
 details > summary { cursor: pointer; font-weight: 700; min-height: var(--target); display: flex; align-items: center; color: var(--accent); }
 .notice { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; color: var(--fg-muted); background: var(--bg); }
 .status { min-height: 1.4em; color: var(--fg-muted); font-size: .875rem; }
@@ -340,7 +342,8 @@ label.row select { flex: 1 1 auto; min-width: 0; }
 .document-sheet .box-header, .document-sheet .box-body { padding: 12px; }
 .document-column { gap: 12px; }
 #draft-box { box-shadow: none; }
-@media (min-width: 1000px) { .loc { min-height: 32px; padding: 2px 16px; } }
+/* The rail wordmark already links home on wide screens; the breadcrumb row is for the phone header. */
+@media (min-width: 1000px) { .loc { display: none; } main { padding-top: 32px; } }
 @media (max-width: 75rem) { .check-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 
 .report-disclosures{display:flex;flex-wrap:wrap;gap:8px;position:relative}.report-disclosures>details{min-width:0;max-width:100%;margin:0;border:1px solid var(--border);border-radius:6px;padding:8px;min-height:44px}.report-disclosures summary{cursor:pointer}.report-disclosures>details[open]{flex-basis:100%;background:var(--bg)}.check-grid{align-items:start}.document-sheet textarea{min-height:260px}
@@ -351,6 +354,8 @@ label.row select { flex: 1 1 auto; min-width: 0; }
 .document-sheet pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-width:0}
 
 .document-column,.document-sheet .form{grid-template-columns:minmax(0,1fr)}
+/* Spine conventions, Accessibility: links that stand on their own get a 44 px target; links inside a sentence keep the line height. */
+.skip, .sitefoot a, #ablation-source > a, td > a, .row > a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Product entry uses the catalogue palette; operational tools keep their own density. */
 #product-surface { font-family: var(--font); }
@@ -472,7 +477,7 @@ html[data-direct-route]:not([data-direct-route=""]) .product-header[data-workspa
 html[data-direct-route=""] .direct-route-link{display:none}
 html[data-direct-route]:not([data-direct-route=""]) #rail a[data-nav=research]{display:none}
 
-#demo-scenario{flex:1 1 220px;min-width:0}#workflow-guide{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#workflow-guide p{flex:1;min-width:160px;margin:0}
+#demo-scenario{flex:1 1 220px;min-width:0}
 #ablation .comparison-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.comparison-report{white-space:pre-wrap;overflow-wrap:anywhere;max-height:500px;overflow:auto;margin:0;font:inherit;line-height:1.6;border-top:1px solid var(--border);padding-top:12px}#ablation-findings{padding-left:20px}#ablation .row input[type=checkbox]{width:20px;min-height:20px}#ablation label.row{min-height:44px;cursor:pointer}#ablation-original-score,#ablation-modified-score{font-variant-numeric:tabular-nums}
 @media(max-width:767px){#ablation .comparison-grid{grid-template-columns:minmax(0,1fr)}}
 
@@ -491,13 +496,13 @@ html:not([data-direct-route]) .direct-report-tools,html[data-direct-route=""] .d
 .canonical-shell .canonical-nav{display:block!important}.canonical-shell .canonical-nav ul{display:grid;gap:4px}
 .canonical-shell .canonical-nav a{white-space:normal;border:0;border-radius:4px;color:var(--fg)}
 .canonical-shell .canonical-nav a[aria-current=page]{background:var(--accent);color:var(--accent-fg)}
-.context-tabs{display:flex;flex-wrap:wrap;gap:8px}.context-tabs a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border-bottom:3px solid transparent;color:var(--fg)}
+.context-tabs{display:flex;flex-wrap:wrap;gap:8px}.context-tabs a{display:flex;align-items:center;white-space:nowrap;min-height:44px;padding:8px 12px;border-bottom:3px solid transparent;color:var(--fg)}
 .context-tabs a[aria-current=page]{border-color:var(--accent);background:var(--accent-subtle);font-weight:700;text-decoration:none}
 .canonical-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0}.canonical-tools label{font-weight:600}.canonical-tools p{flex-basis:100%}
 .canonical-tools select{min-width:0;max-width:100%;min-height:44px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--border-strong);padding:8px}
 #settings-local-tools .profile-tools{margin:0;gap:8px}.canonical-shell #main{max-width:1440px}#audio-volume{width:min(100%,320px);min-height:44px}
 @media(min-width:1000px){.canonical-shell .shell{display:grid;grid-template-columns:220px minmax(0,1fr)}.canonical-shell .rail{height:100dvh;position:sticky;top:0;padding:16px 12px;display:flex;flex-direction:column;align-items:stretch;gap:16px;border-right:1px solid var(--border);border-bottom:0}.canonical-shell .rail .rail-foot{margin: auto 0 0}.canonical-shell .rail .wordmark{padding:0 12px}.canonical-shell #pwa-status{left:232px}}
-@media(max-width:699px){.context-tabs a{flex:1 1 100px;justify-content:center}.canonical-tools>*{max-width:100%}.canonical-tools select{width:100%}}
+@media(max-width:699px){.context-tabs{gap:4px}.context-tabs a{flex:1 1 auto;justify-content:center;padding:8px}.canonical-tools>*{max-width:100%}.canonical-tools select{width:100%}}
 
 .canonical-tools server-workspace{flex-basis:100%;margin:4px 0}
 
@@ -584,7 +589,7 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
 
 <section class="screen" id="overview" aria-labelledby="h-overview" hidden><header><h1 id="h-overview" tabindex="-1">Overview</h1></header><p>Prepare Android accessibility reports and review the TalkBack study.</p><server-workspace view="overview"></server-workspace><section class="box pad stack"><h2>Check a report</h2><p>Paste a report, review missing details, then save or export the result.</p><div class="row"><a class="btn primary" href="/workbench">Open Workbench</a></div></section></section>
 <section class="screen" id="saved-reports" aria-labelledby="h-saved-reports" hidden><header><h1 id="h-saved-reports" tabindex="-1">Reports</h1></header><p id="browser-saved-empty">No saved runs yet. Drafts are kept in this browser.</p><server-workspace view="reports"></server-workspace><section id="restored-evaluation" class="box pad stack" hidden></section></section>
-<section class="screen" id="settings" aria-labelledby="h-settings" hidden><header><h1 id="h-settings" tabindex="-1">Settings</h1></header><server-workspace view="settings"></server-workspace><section class="box pad stack"><h2>Sound cues</h2><p>Optional short tones for completed actions. Off until enabled in this visit; text updates always remain active.</p><button class="btn" id="audio-toggle" type="button" aria-pressed="false">Enable sound cues</button><label for="audio-volume">Sound cue volume</label><input id="audio-volume" type="range" min="0" max="1" step="0.05" value="0.25"><p id="audio-status" role="status">Sound cues off. Shortcut: Alt+Shift+M outside text fields.</p></section><section class="box pad stack"><h2>Browser drafts</h2><button class="btn" id="import-browser-draft" type="button">Import previous browser draft</button><p id="browser-import-status" role="status">Import is explicit. Existing browser and encrypted copies are retained.</p><div id="settings-local-tools"></div><p id="system-link" hidden><a href="/system">Local diagnostics</a></p></section><details class="box pad"><summary>Service diagnostics</summary><a href="/system">Open service diagnostics</a></details></section>
+<section class="screen" id="settings" aria-labelledby="h-settings" hidden><header><h1 id="h-settings" tabindex="-1">Settings</h1></header><server-workspace view="settings"></server-workspace><section class="box pad stack"><h2>Sound cues</h2><p>Optional short tones for completed actions. Off until enabled in this visit; text updates always remain active.</p><button class="btn" id="audio-toggle" type="button" aria-pressed="false">Enable sound cues</button><label for="audio-volume">Sound cue volume</label><input id="audio-volume" type="range" min="0" max="1" step="0.05" value="0.25"><p id="audio-status" role="status">Sound cues off. Shortcut: Alt+Shift+M outside text fields.</p></section><section class="box pad stack"><h2>Browser drafts</h2><button class="btn" id="import-browser-draft" type="button">Import previous browser draft</button><p id="browser-import-status" role="status">Import is explicit. Existing browser and encrypted copies are retained.</p><div id="settings-local-tools"></div><p id="system-link" hidden><a href="/system">Local diagnostics</a></p></section></section>
 <div id="canonical-tools" class="canonical-tools" hidden><details id="save-options"><summary>Evidence to save</summary><label for="cue-record-kind">Evidence type</label><select id="cue-record-kind"><option value="report">Current report and checks</option><option value="ablation">Current comparison</option><option value="evaluation">Selected evaluation summary</option></select></details><server-workspace view="workbench"></server-workspace><p id="cue-unsynced" role="status"></p></div>
 
 <!-- ============ CHECK ============ -->
@@ -602,9 +607,8 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
   <details class="box pad stack" id="sample-scenario" aria-labelledby="demo-h">
     <summary id="demo-h">Sample scenario</summary>
     <label for="demo-scenario">Public WordPress #20770 report</label>
-    <div class="row"><select id="demo-scenario"><option value="normal">Original reproduction steps</option><option value="missing">Steps removed</option></select><button class="btn primary" id="run-demo" type="button">Run Interactive Demo</button><a class="btn" href="/workbench?tool=ablation" id="compare-current">Compare current report</a></div>
+    <div class="row"><select id="demo-scenario"><option value="normal">Original reproduction steps</option><option value="missing">Steps removed</option></select><button class="btn" id="run-demo" type="button">Load scenario</button><a class="btn" href="/workbench?tool=ablation" id="compare-current">Compare current report</a></div>
     <p id="demo-status" class="small muted" role="status">Verified public issue excerpt; compare with and without its steps.</p>
-    <div id="workflow-guide"><p class="small">Pick a sample · Inspect or modify the report · Review checks and compare</p><button class="btn" type="button" id="dismiss-guide">Dismiss guide</button></div>
   </details>
   <div class="check-grid">
     <div class="document-column">
@@ -641,11 +645,7 @@ try { if (localStorage.getItem("cuereport_theme_v1") === "dark") document.docume
           <p class="small muted">Import replaces the current report.</p>
         </details>
 
-        <details><summary>GitHub issue check</summary><p>Preview the checklist without posting to GitHub.</p><button type="button" class="btn" id="bot-dry-run">Preview check on current report</button><pre id="bot-output" role="status"></pre><pre>on: issues.opened
-steps:
-  - validate report fields
-  - report missing evidence
-  - require human review</pre></details>
+        <details><summary>GitHub issue check</summary><p>Preview the checklist without posting to GitHub.</p><button type="button" class="btn" id="bot-dry-run">Preview check on current report</button><pre id="bot-output" role="status"></pre></details>
         <p class="small muted" id="link-hint">Links share unchanged public samples only. Copy or download private drafts locally.</p>
         <p class="small muted" id="link-status" role="status"></p>
         <details class="more">
@@ -2372,6 +2372,7 @@ steps:
  document.body.append(dlg);const form=dlg.querySelector('form'),status=dlg.querySelector('#early-status'),send=form.querySelector('[type=submit]');let controller=null,operation=0;const invalidate=()=>{operation++;controller?.abort();controller=null;send.disabled=false;};
  ProductSurface.profiles.subscribe(()=>{invalidate();form.reset();status.textContent='';if(dlg.open)dlg.close();});
  const raw=document.querySelector('meta[name="early-access-endpoint"]')?.content||'';let endpoint=null;try{const u=new URL(raw,location.href);if(raw&&(u.protocol==='https:'||u.origin===location.origin))endpoint=u;}catch{}
+ open.hidden=!endpoint;
  dlg.querySelector('#early-destination').textContent=endpoint?'Explicit submission sends these three fields to '+endpoint.origin+'. Do not include secrets.':'Delivery is not configured. You may save a draft on this browser; this does not enroll you. Drafts are unencrypted.';
  open.onclick=()=>{status.textContent='';try{const savedRaw=localStorage.getItem(draftKey());if(savedRaw&&savedRaw.length>16384)throw Error('Saved draft exceeds its limit.');const saved=JSON.parse(savedRaw||'null');if(saved&&typeof saved.email==='string'&&typeof saved.team==='string'&&typeof saved.usecase==='string'){form.elements.email.value=saved.email.slice(0,254);form.elements.team.value=saved.team;form.elements.usecase.value=saved.usecase.slice(0,2000);status.textContent='Local draft restored. Nothing submitted.';}}catch{status.textContent='Saved draft could not be loaded. Stored data was retained.';}dlg.showModal();form.elements.email.focus();};dlg.querySelector('#early-close').onclick=()=>dlg.close();dlg.addEventListener('close',()=>{invalidate();open.focus();});
  const draftKey=()=>app+'_early_access_draft_v1:'+(ProductSurface.profiles.current()?.id||'guest');
@@ -3043,26 +3044,49 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     field.addEventListener("input", () => { gapDraft[it.key] = field.value; if (field.value.trim()) { field.removeAttribute("aria-invalid"); $("#" + id + "-err").hidden = true; } });
     const err = h("p", { class: "gap-err", id: id + "-err", hidden: true });
     return h("div", { class: "gap", "data-key": it.key, "data-status": it.status },
-      h("label", { for: id }, h("span", { class: "gap-name" }, g.label), " ", h("span", { class: "gap-state" }, it.status === "partial" ? "Incomplete" : it.status === "optional" ? "Optional" : "Not found")),
+      h("label", { for: id }, h("span", { class: "gap-name", id: id + "-name" }, g.label), " ", h("span", { class: "gap-state" }, it.status === "partial" ? "Incomplete" : it.status === "optional" ? "Optional" : "Not found")),
 
       field, err,
-      h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => addGap(it, field, err, g) }, "Add to report")));
+      h("div", { class: "row" }, h("button", { class: "btn", type: "button", "aria-describedby": id + "-name", onclick: () => addGap(it, field, err, g) }, "Add to report")));
+  }
+  // Lowercase the first letter only of a plain word; names such as TalkBack, VoiceOver, iOS or Android keep their capitals.
+  const sentenceCase = (label) => /^[A-Z][a-z]*\b/.test(label) && !/^Android\b/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;
+  // The study checker (src/checker.js, left unchanged) copies whole lines into the draft's fields: a pasted draft gives
+  // "App version: App version: 5.2", and "Device: Pixel 8, Android 14" repeats the version listed on the next line.
+  function withoutRepeats(a) {
+    const s = a.template || [], at = (label) => s.findIndex((x, i) => !x.mark && x.text.endsWith("- " + label + ": ") && s[i + 1] && !s[i + 1].mark);
+    s.forEach((x, i) => {
+      const label = !x.mark && s[i + 1] && !s[i + 1].mark && (x.text.match(/- ([^\n:]+): $/) || [])[1];
+      const value = label && s[i + 1].text.replace(new RegExp("^(?:- )?(?:" + label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "|(?:TalkBack|VoiceOver) settings): ", "i"), "");
+      if (value && value !== s[i + 1].text) { s[i + 1] = { text: value }; a.text = s.map((y) => y.text).join(""); }
+    });
+    const d = at("Device"), v = at("Android version");
+    if (d < 0 || v < 0) return a;
+    const version = s[v + 1].text.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // Only a version set off at the very end (", Android 14", " (Android 14)", " on Android 14") is removed; any other line is left as written.
+    const model = s[d + 1].text.replace(new RegExp("(?:\\s*[,;]\\s*" + version + "|\\s*\\(\\s*" + version + "\\s*\\)|\\s+on\\s+" + version + ")\\s*$", "i"), "").trim();
+    if (model && model !== s[d + 1].text) { s[d + 1] = { text: model }; a.text = s.map((x) => x.text).join(""); }
+    return a;
   }
   function addGap(it, field, err, gap) {
     const v = field.value.trim();
     if (!v) {
-      err.textContent = "Enter " + gap.label.toLowerCase() + "."; err.hidden = false;
+      err.textContent = "Enter " + sentenceCase(gap.label) + "."; err.hidden = false;
       field.setAttribute("aria-invalid", "true"); sound("validation-error"); field.focus(); return;
     }
     const body = $("#in-body");
-    body.value = body.value.replace(/\s+$/, "") + gap.add(v) + "\n";
+    const added = gap.add(v), text = body.value.replace(/\s+$/, "");
+    // One-line details go after the header lines, a leading Summary block and earlier detail lines, in the order added,
+    // never after an Expected or Actual paragraph they would join.
+    const head = /^\n[^\n]/.test(added) ? (text.match(/^(?:(?:Report language|Platform): [^\n]*\n)*(?:#{1,6}[ \t]*Summary[^\n]*\n\n*(?:[^\n#][^\n]*\n)*\n*)?(?:(?:App version|Site URL|Device|Screen|TalkBack settings): [^\n]*\n)*/) || [""])[0] : null;
+    body.value = head === null ? text + added + "\n" : head + added.slice(1) + "\n" + text.slice(head.length) + "\n";
     delete gapDraft[it.key];
     window.dispatchEvent(new CustomEvent("launch-step", { detail: 1 }));
     if (shownId) { shownId = null; exSel.value = ""; $("#ex-source").textContent = "Edited dataset issue."; }
     if (current() === "check") setRouteState("check");
     updateChecklist(true);
     const now = lastResult.items.find((x) => x.key === it.key);
-    setStatus("#gap-status", now && now.status === "present" ? "Added " + gap.label.toLowerCase() + "."
+    setStatus("#gap-status", now && now.status === "present" ? "Added " + sentenceCase(gap.label) + "."
       : "Added. Detail still incomplete.");
     if (lastResult.summary.present === lastResult.summary.required) setStatus("#gap-status", "All required details recognized. Review draft.");
     sound("repair");
@@ -3245,7 +3269,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     const previous = lastResult && lastResult.text;
     const inputBytes = new TextEncoder().encode(rep.body).byteLength;
     $("#input-size").textContent = inputBytes >= 51200 ? inputBytes.toLocaleString("en-US") + " bytes. Offline checks cover up to 64,000 characters; provider input is limited to 6,000 characters." : "";
-    const a = (lastResult = PlatformChecks.analyze(rep));
+    const a = (lastResult = withoutRepeats(PlatformChecks.analyze(rep)));
     if (previous !== a.text) invalidateExport();
     if (typeof publishCurrent === "function") publishCurrent();
     $("#checklist").replaceChildren(...a.items.map((it) => h("li", { "data-status": it.status, "data-key": it.key },
@@ -3285,7 +3309,6 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     const i = SAMPLES.indexOf(shownId);
     loadExample(SAMPLES[(i + 1) % SAMPLES.length]);
   });
-  $("#dismiss-guide").onclick = () => { $("#workflow-guide").hidden = true; $("#run-demo").focus(); };
   $("#run-demo").onclick = async () => {
     const button = $("#run-demo"), status = $("#demo-status");
     if (!shownId && (currentReport().title || currentReport().body) && !confirm("Replace this tab’s report with the public sample? Save or export first.")) return;
@@ -3300,7 +3323,7 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
         setRouteState("check"); updateChecklist(true);
       }
       sound("demo"); status.textContent = "Check complete. " + lastResult.summary.present + " of " + lastResult.summary.required + " required details found. Compare to inspect the effect of removing steps.";
-    } catch { sound("validation-error");status.textContent = "Sample could not be loaded. Retry Run Interactive Demo or paste a report."; }
+    } catch { sound("validation-error");status.textContent = "Sample could not be loaded. Retry Load scenario or paste a report."; }
     finally { button.disabled = false; }
   };
   $("#btn-clear").addEventListener("click", () => {
@@ -3978,10 +4001,12 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     const id = params.get("report");
     const stored = session.get();
     const own = lastResult ? currentReport() : stored && (stored.title || stored.body) ? stored : savedDraft;
-    const r = BY_ID[id] || (!id && own) || REPORTS.find(r => T.applies(r, "no_steps", r.chk)) || REPORTS[0];
+    // A tab report that is a public report with its steps already removed is compared with that public original.
+    const stripped = !id && own ? REPORTS.find(x => x.title === own.title && x.body !== own.body && T.variant(x, "no_steps") === own.body) : null;
+    const r = BY_ID[id] || stripped || (!id && own) || REPORTS.find(r => T.applies(r, "no_steps", r.chk)) || REPORTS[0];
     if (!r) { setStatus("#ablation-status", "No report. Paste a report or select a sample."); return; }
     const publicId = REPORTS.find(x => x.title === r.title && x.body === r.body)?.id;
-    select.value = id && BY_ID[id] ? id : own && !id ? "" : publicId || "";
+    select.value = id && BY_ID[id] ? id : stripped ? stripped.id : own && !id ? "" : publicId || "";
     const remove = $("#ablation-remove").checked;
     const cut = remove ? T.variant(r, "no_steps") : r.body;
     const original = PlatformChecks.analyze(r), modified = PlatformChecks.analyze({ ...r, body: cut });
@@ -4374,7 +4399,8 @@ addEventListener('DOMContentLoaded',()=>{'use strict';
     }catch(error){if(ticket===ownershipEpoch)setStatus('#cue-unsynced','Evaluation export not prepared. Keep Copy results (CSV) and retry.');}finally{if(ticket===ownershipEpoch)preparingEvaluation=false;}
   }
   $('#cue-record-kind').onchange=()=>{$('#cue-record-kind').value==='evaluation'?prepareEvaluation():publishCurrent();};
-  $('#import-browser-draft').onclick=()=>{try{let raw;for(const key of ['cuereport_guest_draft_v1','cuereport_guest_report_v1']){raw=sessionStorage.getItem(key)||localStorage.getItem(key);if(raw)break;}if(!raw)throw Error('No previous browser draft found. Local profile and encrypted backups remain available below.');const value=JSON.parse(raw);if(!confirm('Import this browser draft into the current server workspace editor? Existing copies are retained.'))return;window.ProductSurface.restore({version:1,title:value.title,body:value.body});setStatus('#browser-import-status','Imported into this editor. Choose Save current run to upload. Original copy retained.');}catch(error){setStatus('#browser-import-status',error.message);}};
+  // On a static host this tab's own working draft sits under the bare key; only an earlier saved copy can be imported.
+  $('#import-browser-draft').onclick=()=>{try{let raw;for(const key of ['cuereport_guest_draft_v1','cuereport_guest_report_v1']){raw=(recoveryKey(key)!==key&&sessionStorage.getItem(key))||localStorage.getItem(key);if(raw)break;}if(!raw)throw Error('No previous browser draft found. Local profile and encrypted backups remain available below.');const value=JSON.parse(raw);if(!confirm('Replace the Workbench report with the previous browser draft? The saved copy is kept.'))return;window.ProductSurface.restore({version:1,title:value.title,body:value.body});setStatus('#browser-import-status','Opened in Workbench'+(isServer()?'. Choose Save current run to upload it':'')+'. The saved copy is kept.');}catch(error){setStatus('#browser-import-status',error.message);}};
   window.WorkspaceStore?.register({readCurrent:savedCurrent,readArtifacts(){return $('#cue-record-kind').value==='evaluation'&&savedCurrent()&&evaluationExport?[{name:'evaluation-results.csv',blob:new Blob([evaluationExport.csv],{type:'text/csv;charset=utf-8'})}]:[];},onLogout(){window.ProductSurface.reset({server:true});},restore(saved,files,isCurrent){if(!isCurrent())return;if(saved.payload?.schema!=='cuereport/1')throw Error('Unsupported saved evidence. Export it for review.');if(saved.kind==='evaluation'){const evidence=saved.payload.evaluation;if(!evidence||!Array.isArray(evidence.summary?.rows))throw Error('Invalid evaluation summary. Download it for review.');const box=$('#restored-evaluation');box.replaceChildren(h('h2',null,'Saved evaluation summary'),h('p',null,evidence.scope),h('p',null,'Source run: '+evidence.id+' · App '+saved.payload.versions?.app),...evidence.summary.rows.slice(0,4).map(row=>h('p',null,(T.CONDITIONS[row.cond]?.label||row.cond)+': '+row.n+' schema-validated answers')));box.hidden=false;$('#h-saved-reports').focus();return;}window.ProductSurface.restore({version:1,...saved.payload.report});if(!isCurrent())return;if(saved.payload.labels&&typeof saved.payload.labels==='object')localLabels=saved.payload.labels;renderResults();renderLabelView();publishCurrent();}});
   let previousPrincipal=null;
   window.WorkspaceStore?.subscribe(state=>{const principal=state.session?.principal_id;if(!principal)previousPrincipal=null;if(principal&&principal!==previousPrincipal){previousPrincipal=principal;const saved=session.get();if(saved&&!currentReport().body){window.ProductSurface.restore({version:1,...saved},{navigate:false});if(readRoute().path==='ablation')renderAblation(readRoute().params);}}});

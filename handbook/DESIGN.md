@@ -108,3 +108,7 @@ Explicit server saves retain actual report/check/comparison/evaluation evidence 
 Public fixture IDs remain shareable. Private report text and credentials are omitted from generated app URLs; copy/Markdown export or an owned server record carries private evidence. GitHub handoff opens a bare validated new-issue page after local preview; the user pastes the report explicitly.
 
 Optional short sound cues require explicit activation each visit, use actual oscillator/gain output, and supplement mounted deduplicated text statuses. No typing or progress cues. The exact event and shortcut contract is in `AUDIO.md`; automated audio instrumentation is not a human listening or VoiceOver claim.
+
+## December 2 usability pass
+
+From 1000px the rail wordmark is the only home link; the breadcrumb row shows only on narrower screens, with its items centred on one line. Workbench tab labels stay on one line, and phone tabs share one row. The sample scenario button reads "Load scenario" and is a plain button, so Copy draft is the only primary action on Workbench; the step guide and the illustrative YAML are removed. Compare after the steps-removed scenario opens the public original. Each Add to report button is described by its detail name. Settings shows diagnostics and early access only when the host provides them; the volume slider uses `--accent` and stacked buttons size to their labels. Evidence and the user council are in [AUDIT.md](AUDIT.md); the rules are in [ARCHITECTURE.md](ARCHITECTURE.md).
