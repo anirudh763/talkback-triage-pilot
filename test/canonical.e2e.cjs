@@ -45,8 +45,10 @@ const OUT = path.resolve(__dirname, '../artifacts/verification/browser-tests/can
    await racePage.reload({ waitUntil: 'domcontentloaded' });
    assert.equal(await racePage.evaluate(() => !!WorkspaceStore.state.session), false, 'The session must still be pending');
    await racePage.fill(field, value);
+   // Listeners run in registration order, so this one runs after the app's restore listener for the same emit.
+   await racePage.evaluate(() => WorkspaceStore.subscribe(state => { if (state.session?.principal_id) window.sessionEmitted = true; }));
    release();
-   await racePage.waitForFunction(() => WorkspaceStore.state.status.startsWith('Connected'));
+   await racePage.waitForFunction(() => window.sessionEmitted === true);
    await racePage.unroute('**/api/session/guest');
    assert.equal(await racePage.inputValue(field), value);
    // A title typed first keeps the saved body; a body typed first is kept as typed.
