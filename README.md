@@ -79,4 +79,4 @@ I would next ask reporters and maintainers to try the same workflow on real repo
 
 ## How this was built
 
-The code and documentation were written with AI assistance. The saved study run used Claude (Anthropic) in its Quick setting. The code is under the [MIT License](LICENSE). See the [handbook](handbook/README.md) for provenance and source attribution.
+The saved study run used Claude (Anthropic) in its Quick setting. The code is under the [MIT License](LICENSE). See the [handbook](handbook/README.md) for provenance and source attribution.
